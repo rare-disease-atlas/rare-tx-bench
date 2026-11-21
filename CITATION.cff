@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "If you use RareTxBench in your research or model evaluations, please cite it as below."
-title: "RareTxBench-v1.0: Post-Diagnosis Rare-Disease Translational & Drug-Discovery Benchmark"
-version: "1.0.0"
+message: "If you use RareTxBench-v2.0 in your research or model evaluations, please cite it as below."
+title: "RareTxBench-v2.0: Frontier Post-Diagnosis Rare-Disease Translational, Computational & Live Bio-Delta Benchmark"
+version: "2.0.0"
 date-released: "2026-11-21"
 license: "CC-BY-4.0"
 repository-code: "https://github.com/rare-disease-atlas/rare-tx-bench"
@@ -15,7 +15,11 @@ keywords:
   - translational-medicine
   - drug-discovery
   - clinical-trials
+  - structural-biology
   - myelofibrosis
   - autoimmune-myelofibrosis
   - llm-benchmark
+  - agentic-benchmark
+  - bio-delta
+  - protocol-audit
   - catastrophic-translational-error-rate

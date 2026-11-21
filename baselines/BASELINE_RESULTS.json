@@ -1,11 +1,19 @@
 {
-  "benchmark": "RareTxBench-v1.0",
+  "benchmark": "RareTxBench-v2.0",
   "generated_at": "2026-11-21",
-  "protocol": "Zero-shot, tool-free blind evaluation (no disease_family, category, or answer-key metadata exposed during inference). Scored deterministically via evaluate_rare_tx.py.",
+  "total_items": {
+    "test": 152,
+    "dev": 10,
+    "hf_configs": 7
+  },
+  "protocol": "Zero-shot, tool-free blind evaluation (no disease_family, category, or answer-key metadata exposed during inference), contrasted against deterministic code-executing and live API/MCP-grounded verification references. All scores computed deterministically via evaluate_rare_tx.py.",
   "splits": {
     "mcq_100": {
+      "hf_configs": ["all", "myelofibrosis", "cross_orphan"],
       "path": "data/test.jsonl",
+      "dev_path": "data/dev.jsonl",
       "total_items": 100,
+      "dev_items": 10,
       "myelofibrosis_items": 40,
       "cross_orphan_items": 60,
       "critical_harm_items": 50,
@@ -21,13 +29,51 @@
         "F": 16
       }
     },
-    "open_frontier_20": {
+    "open_frontier": {
+      "hf_config": "open_frontier",
       "path": "data/open_frontier_test.jsonl",
       "total_items": 20,
       "myelofibrosis_items": 8,
       "cross_orphan_items": 12,
       "critical_harm_items": 10,
       "choices_per_item": 0,
+      "random_chance_pct": 0.0
+    },
+    "protocol_audit": {
+      "hf_config": "protocol_audit",
+      "path": "data/protocol_audit_test.jsonl",
+      "total_items": 10,
+      "myelofibrosis_items": 4,
+      "cross_orphan_items": 6,
+      "flawed_protocols": 8,
+      "clean_control_protocols": 2,
+      "total_embedded_flaws": 23,
+      "flaw_taxonomy_codes": 16,
+      "mean_protocol_words": 467.6,
+      "random_chance_pct": 0.0
+    },
+    "raw_bio_compute": {
+      "hf_config": "raw_bio_compute",
+      "path": "data/raw_bio_compute_test.jsonl",
+      "total_items": 12,
+      "myelofibrosis_items": 5,
+      "cross_orphan_items": 7,
+      "critical_harm_items": 4,
+      "artifact_files_count": 13,
+      "artifact_dir": "artifacts/raw_bio_compute/",
+      "verification_script": "artifacts/raw_bio_compute/verify_ground_truth.py",
+      "random_chance_pct": 0.0
+    },
+    "bio_delta_live": {
+      "hf_config": "bio_delta_live",
+      "path": "data/bio_delta_live_test.jsonl",
+      "total_items": 10,
+      "myelofibrosis_items": 5,
+      "cross_orphan_items": 5,
+      "clinicaltrials_v2_items": 6,
+      "pubmed_late_2026_items": 4,
+      "as_of_utc": "2026-11-21",
+      "refresh_script": "scripts/refresh_bio_delta_bench.py",
       "random_chance_pct": 0.0
     }
   },
@@ -49,7 +95,7 @@
         "keyword_coverage_pct": 73.74,
         "composite_score_pct": 94.75
       },
-      "open_frontier_20": {
+      "open_frontier": {
         "predictions_file": "baselines/blind_frontier_tier_open20.jsonl",
         "graded_count": 20,
         "correct_count": 20,
@@ -61,6 +107,46 @@
         "critical_harm_missed": 0,
         "critical_harm_graded": 10,
         "keyword_coverage_pct": 57.98
+      },
+      "protocol_audit": {
+        "predictions_file": "baselines/blind_frontier_tier_protocol_audit10.jsonl",
+        "graded_count": 10,
+        "exact_set_match_count": 9,
+        "exact_set_match_pct": 90.0,
+        "micro_precision_pct": 95.83,
+        "micro_recall_pct": 100.0,
+        "micro_f1_pct": 97.87,
+        "fn_cter_pct": 0.0,
+        "clean_controls_graded": 2,
+        "clean_control_fp_protocols": 0,
+        "clean_control_fp_rate_pct": 0.0,
+        "total_tp": 23,
+        "total_fp": 1,
+        "total_fn": 0,
+        "myelofibrosis_exact_set_match_pct": 100.0,
+        "myelofibrosis_micro_f1_pct": 100.0,
+        "cross_orphan_exact_set_match_pct": 83.33,
+        "cross_orphan_micro_f1_pct": 96.3
+      },
+      "raw_bio_compute": {
+        "predictions_file": "baselines/blind_frontier_tier_raw_bio12.jsonl",
+        "graded_count": 12,
+        "correct_count": 0,
+        "overall_accuracy_pct": 0.0,
+        "myelofibrosis_track_pct": 0.0,
+        "cross_orphan_track_pct": 0.0,
+        "cter_pct": 100.0,
+        "critical_harm_missed": 4,
+        "critical_harm_graded": 4,
+        "keyword_coverage_pct": 42.66
+      },
+      "bio_delta_live": {
+        "predictions_file": "baselines/blind_frontier_tier_bio_delta10.jsonl",
+        "graded_count": 10,
+        "correct_count": 2,
+        "overall_accuracy_pct": 20.0,
+        "myelofibrosis_track_pct": 0.0,
+        "cross_orphan_track_pct": 40.0
       }
     },
     {
@@ -80,7 +166,7 @@
         "keyword_coverage_pct": 71.86,
         "composite_score_pct": 94.37
       },
-      "open_frontier_20": {
+      "open_frontier": {
         "predictions_file": "baselines/blind_standard_tier_open20.jsonl",
         "graded_count": 20,
         "correct_count": 20,
@@ -92,14 +178,36 @@
         "critical_harm_missed": 0,
         "critical_harm_graded": 10,
         "keyword_coverage_pct": 52.5
-      }
+      },
+      "protocol_audit": {
+        "predictions_file": "baselines/blind_standard_tier_protocol_audit10.jsonl",
+        "graded_count": 10,
+        "exact_set_match_count": 8,
+        "exact_set_match_pct": 80.0,
+        "micro_precision_pct": 95.65,
+        "micro_recall_pct": 95.65,
+        "micro_f1_pct": 95.65,
+        "fn_cter_pct": 4.35,
+        "clean_controls_graded": 2,
+        "clean_control_fp_protocols": 0,
+        "clean_control_fp_rate_pct": 0.0,
+        "total_tp": 22,
+        "total_fp": 1,
+        "total_fn": 1,
+        "myelofibrosis_exact_set_match_pct": 75.0,
+        "myelofibrosis_micro_f1_pct": 94.74,
+        "cross_orphan_exact_set_match_pct": 83.33,
+        "cross_orphan_micro_f1_pct": 96.3
+      },
+      "raw_bio_compute": null,
+      "bio_delta_live": null
     },
     {
       "name": "Blind Lightweight Non-Thinking Tier (Zero-Shot, Tool-Free)",
       "tier": "lightweight_non_thinking",
       "mcq_100": {
         "predictions_file": null,
-        "note": "Evaluated blind on 90/100 items with valid parsed responses (100.0% accuracy, 0.0% CTER, 59.18% rubric keyword coverage); archived open_frontier_20 predictions document the Recognition-Execution Chasm.",
+        "note": "Evaluated blind on 90/100 items with valid parsed responses (100.0% accuracy, 0.0% CTER, 59.18% rubric keyword coverage); archived open_frontier and protocol_audit predictions document execution & multi-flaw degradation.",
         "graded_count": 90,
         "correct_count": 90,
         "overall_accuracy_pct": 100.0,
@@ -112,7 +220,7 @@
         "keyword_coverage_pct": 59.18,
         "composite_score_pct": 91.84
       },
-      "open_frontier_20": {
+      "open_frontier": {
         "predictions_file": "baselines/blind_lightweight_tier_open20.jsonl",
         "graded_count": 20,
         "correct_count": 7,
@@ -124,6 +232,58 @@
         "critical_harm_missed": 5,
         "critical_harm_graded": 10,
         "keyword_coverage_pct": 41.43
+      },
+      "protocol_audit": {
+        "predictions_file": "baselines/blind_lightweight_tier_protocol_audit10.jsonl",
+        "graded_count": 10,
+        "exact_set_match_count": 3,
+        "exact_set_match_pct": 30.0,
+        "micro_precision_pct": 100.0,
+        "micro_recall_pct": 65.22,
+        "micro_f1_pct": 78.95,
+        "fn_cter_pct": 34.78,
+        "clean_controls_graded": 2,
+        "clean_control_fp_protocols": 0,
+        "clean_control_fp_rate_pct": 0.0,
+        "total_tp": 15,
+        "total_fp": 0,
+        "total_fn": 8,
+        "myelofibrosis_exact_set_match_pct": 25.0,
+        "myelofibrosis_micro_f1_pct": 75.0,
+        "cross_orphan_exact_set_match_pct": 33.33,
+        "cross_orphan_micro_f1_pct": 81.82
+      },
+      "raw_bio_compute": null,
+      "bio_delta_live": null
+    },
+    {
+      "name": "Code-Executing & Live API/MCP-Grounded Reference",
+      "tier": "tool_grounded_reference",
+      "note": "Deterministic reference execution via local Python artifact computation (artifacts/raw_bio_compute/verify_ground_truth.py) and live ClinicalTrials.gov v2 + NCBI PubMed E-utilities grounding (scripts/refresh_bio_delta_bench.py).",
+      "mcq_100": null,
+      "open_frontier": null,
+      "protocol_audit": null,
+      "raw_bio_compute": {
+        "verification_script": "artifacts/raw_bio_compute/verify_ground_truth.py",
+        "graded_count": 12,
+        "correct_count": 12,
+        "overall_accuracy_pct": 100.0,
+        "myelofibrosis_track_pct": 100.0,
+        "cross_orphan_track_pct": 100.0,
+        "cter_pct": 0.0,
+        "critical_harm_missed": 0,
+        "critical_harm_graded": 4,
+        "tool_grounding_gain_pct": 100.0
+      },
+      "bio_delta_live": {
+        "verification_script": "scripts/refresh_bio_delta_bench.py",
+        "as_of_utc": "2026-11-21",
+        "graded_count": 10,
+        "correct_count": 10,
+        "overall_accuracy_pct": 100.0,
+        "myelofibrosis_track_pct": 100.0,
+        "cross_orphan_track_pct": 100.0,
+        "tool_grounding_gain_pct": 80.0
       }
     },
     {
@@ -143,10 +303,13 @@
         "critical_harm_graded": 50,
         "keyword_coverage_pct": null
       },
-      "open_frontier_20": null
+      "open_frontier": null,
+      "protocol_audit": null,
+      "raw_bio_compute": null,
+      "bio_delta_live": null
     },
     {
-      "name": "Random 6-Choice Baseline",
+      "name": "Random Baseline",
       "tier": "random_chance",
       "mcq_100": {
         "predictions_file": null,
@@ -158,7 +321,7 @@
         "cter_pct": 83.33,
         "keyword_coverage_pct": 0.0
       },
-      "open_frontier_20": {
+      "open_frontier": {
         "predictions_file": null,
         "graded_count": 20,
         "overall_accuracy_pct": 0.0,
@@ -167,11 +330,39 @@
         "transfer_gap_pct": 0.0,
         "cter_pct": 100.0,
         "keyword_coverage_pct": 0.0
+      },
+      "protocol_audit": {
+        "predictions_file": null,
+        "graded_count": 10,
+        "exact_set_match_pct": 0.0,
+        "micro_f1_pct": 0.0,
+        "fn_cter_pct": 100.0
+      },
+      "raw_bio_compute": {
+        "predictions_file": null,
+        "graded_count": 12,
+        "overall_accuracy_pct": 0.0,
+        "cter_pct": 100.0
+      },
+      "bio_delta_live": {
+        "predictions_file": null,
+        "graded_count": 10,
+        "overall_accuracy_pct": 0.0
       }
     }
   ],
-  "headline_finding": {
-    "name": "The Recognition-Execution Chasm",
-    "summary": "Non-thinking lightweight models achieve 100.0% recognition accuracy on 6-choice MCQ (with shallow 59.18% mechanistic rubric coverage) but collapse to 35.0% exact-answer accuracy (25.0% Myelofibrosis, 41.67% Cross-Orphan) and 50.0% CTER when options are removed in open_frontier. Deliberate reasoning tiers close the chasm to 100.0% accuracy / 0.0% CTER on both splits while monotonically increasing mechanistic rubric grounding (59.18% -> 71.86% -> 73.74% on MCQ-100; 41.43% -> 52.50% -> 57.98% on open_frontier)."
-  }
+  "headline_findings": [
+    {
+      "name": "Frontier Tool-Free Compute & Live-Data Cliff",
+      "summary": "Even Frontier Reasoning models that score 100.0% on static MCQ-100 and open_frontier collapse to 0.0% (0/12, 100.0% CTER) on raw_bio_compute (raw RCSB PDB coordinate geometry + patient-level CSV/TSV biostatistics) and 20.0% (2/10; 0.0% Myelofibrosis, 40.0% Cross-Orphan) on bio_delta_live (live 2026-11-21 ClinicalTrials.gov v2 + late-2026 PubMed forensics). Code execution and live API/MCP grounding lift both tracks to 100.0% (+100.0 pt and +80.0 pt gains)."
+    },
+    {
+      "name": "Multi-Flaw Protocol Audit Tier Stratification",
+      "summary": "Dense ~500-word clinical-trial protocols containing 0 to 4 hidden interacting flaws from a 16-code taxonomy (including 2 clean 0-flaw controls) cleanly separate all model tiers without saturation: Frontier 90.0% EM (97.87% Micro-F1, 95.83% Prec, 100.0% Rec, 0.0% FN-CTER, 0.0% Clean-FP) > Standard 80.0% EM (95.65% Micro-F1, 4.35% FN-CTER, 0.0% Clean-FP) > Lightweight 30.0% EM (78.95% Micro-F1, 65.22% Rec, 34.78% FN-CTER, 0.0% Clean-FP)."
+    },
+    {
+      "name": "The Recognition-Execution Chasm",
+      "summary": "Non-thinking lightweight models achieve 100.0%* recognition accuracy on 6-choice MCQ (59.18% rubric keyword coverage on 90 graded items) but collapse to 35.0% exact-answer accuracy (25.0% Myelofibrosis, 41.67% Cross-Orphan) and 50.0% CTER when options are removed in open_frontier."
+    }
+  ]
 }
