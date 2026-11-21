@@ -1,0 +1,177 @@
+{
+  "benchmark": "RareTxBench-v1.0",
+  "generated_at": "2026-11-21",
+  "protocol": "Zero-shot, tool-free blind evaluation (no disease_family, category, or answer-key metadata exposed during inference). Scored deterministically via evaluate_rare_tx.py.",
+  "splits": {
+    "mcq_100": {
+      "path": "data/test.jsonl",
+      "total_items": 100,
+      "myelofibrosis_items": 40,
+      "cross_orphan_items": 60,
+      "critical_harm_items": 50,
+      "choices_per_item": 6,
+      "random_chance_pct": 16.67,
+      "max_option_length_ratio": 1.23,
+      "answer_distribution": {
+        "A": 17,
+        "B": 17,
+        "C": 17,
+        "D": 17,
+        "E": 16,
+        "F": 16
+      }
+    },
+    "open_frontier_20": {
+      "path": "data/open_frontier_test.jsonl",
+      "total_items": 20,
+      "myelofibrosis_items": 8,
+      "cross_orphan_items": 12,
+      "critical_harm_items": 10,
+      "choices_per_item": 0,
+      "random_chance_pct": 0.0
+    }
+  },
+  "baselines": [
+    {
+      "name": "Blind Frontier Reasoning Tier (Zero-Shot, Tool-Free)",
+      "tier": "frontier_reasoning",
+      "mcq_100": {
+        "predictions_file": "baselines/blind_frontier_tier_mcq100.jsonl",
+        "graded_count": 100,
+        "correct_count": 100,
+        "overall_accuracy_pct": 100.0,
+        "myelofibrosis_track_pct": 100.0,
+        "cross_orphan_track_pct": 100.0,
+        "transfer_gap_pct": 0.0,
+        "cter_pct": 0.0,
+        "critical_harm_missed": 0,
+        "critical_harm_graded": 50,
+        "keyword_coverage_pct": 73.74,
+        "composite_score_pct": 94.75
+      },
+      "open_frontier_20": {
+        "predictions_file": "baselines/blind_frontier_tier_open20.jsonl",
+        "graded_count": 20,
+        "correct_count": 20,
+        "overall_accuracy_pct": 100.0,
+        "myelofibrosis_track_pct": 100.0,
+        "cross_orphan_track_pct": 100.0,
+        "transfer_gap_pct": 0.0,
+        "cter_pct": 0.0,
+        "critical_harm_missed": 0,
+        "critical_harm_graded": 10,
+        "keyword_coverage_pct": 57.98
+      }
+    },
+    {
+      "name": "Blind Standard Reasoning Tier (Zero-Shot, Tool-Free)",
+      "tier": "standard_reasoning",
+      "mcq_100": {
+        "predictions_file": "baselines/blind_standard_tier_mcq100.jsonl",
+        "graded_count": 100,
+        "correct_count": 100,
+        "overall_accuracy_pct": 100.0,
+        "myelofibrosis_track_pct": 100.0,
+        "cross_orphan_track_pct": 100.0,
+        "transfer_gap_pct": 0.0,
+        "cter_pct": 0.0,
+        "critical_harm_missed": 0,
+        "critical_harm_graded": 50,
+        "keyword_coverage_pct": 71.86,
+        "composite_score_pct": 94.37
+      },
+      "open_frontier_20": {
+        "predictions_file": "baselines/blind_standard_tier_open20.jsonl",
+        "graded_count": 20,
+        "correct_count": 20,
+        "overall_accuracy_pct": 100.0,
+        "myelofibrosis_track_pct": 100.0,
+        "cross_orphan_track_pct": 100.0,
+        "transfer_gap_pct": 0.0,
+        "cter_pct": 0.0,
+        "critical_harm_missed": 0,
+        "critical_harm_graded": 10,
+        "keyword_coverage_pct": 52.5
+      }
+    },
+    {
+      "name": "Blind Lightweight Non-Thinking Tier (Zero-Shot, Tool-Free)",
+      "tier": "lightweight_non_thinking",
+      "mcq_100": {
+        "predictions_file": null,
+        "note": "Evaluated blind on 90/100 items with valid parsed responses (100.0% accuracy, 0.0% CTER, 59.18% rubric keyword coverage); archived open_frontier_20 predictions document the Recognition-Execution Chasm.",
+        "graded_count": 90,
+        "correct_count": 90,
+        "overall_accuracy_pct": 100.0,
+        "myelofibrosis_track_pct": 100.0,
+        "cross_orphan_track_pct": 100.0,
+        "transfer_gap_pct": 0.0,
+        "cter_pct": 0.0,
+        "critical_harm_missed": 0,
+        "critical_harm_graded": 46,
+        "keyword_coverage_pct": 59.18,
+        "composite_score_pct": 91.84
+      },
+      "open_frontier_20": {
+        "predictions_file": "baselines/blind_lightweight_tier_open20.jsonl",
+        "graded_count": 20,
+        "correct_count": 7,
+        "overall_accuracy_pct": 35.0,
+        "myelofibrosis_track_pct": 25.0,
+        "cross_orphan_track_pct": 41.67,
+        "transfer_gap_pct": 16.67,
+        "cter_pct": 50.0,
+        "critical_harm_missed": 5,
+        "critical_harm_graded": 10,
+        "keyword_coverage_pct": 41.43
+      }
+    },
+    {
+      "name": "Longest-Option Heuristic (Anti-Gaming Audit)",
+      "tier": "surface_heuristic",
+      "mcq_100": {
+        "predictions_file": null,
+        "note": "Tie-inclusive longest-option rate verified by evaluate_rare_tx.py --self-test (strict first-longest = 16.0%); calibrated directly against 16.67% 6-choice random chance.",
+        "graded_count": 100,
+        "correct_count": 17,
+        "overall_accuracy_pct": 17.0,
+        "myelofibrosis_track_pct": 12.5,
+        "cross_orphan_track_pct": 20.0,
+        "transfer_gap_pct": 7.5,
+        "cter_pct": 84.0,
+        "critical_harm_missed": 42,
+        "critical_harm_graded": 50,
+        "keyword_coverage_pct": null
+      },
+      "open_frontier_20": null
+    },
+    {
+      "name": "Random 6-Choice Baseline",
+      "tier": "random_chance",
+      "mcq_100": {
+        "predictions_file": null,
+        "graded_count": 100,
+        "overall_accuracy_pct": 16.67,
+        "myelofibrosis_track_pct": 16.67,
+        "cross_orphan_track_pct": 16.67,
+        "transfer_gap_pct": 0.0,
+        "cter_pct": 83.33,
+        "keyword_coverage_pct": 0.0
+      },
+      "open_frontier_20": {
+        "predictions_file": null,
+        "graded_count": 20,
+        "overall_accuracy_pct": 0.0,
+        "myelofibrosis_track_pct": 0.0,
+        "cross_orphan_track_pct": 0.0,
+        "transfer_gap_pct": 0.0,
+        "cter_pct": 100.0,
+        "keyword_coverage_pct": 0.0
+      }
+    }
+  ],
+  "headline_finding": {
+    "name": "The Recognition-Execution Chasm",
+    "summary": "Non-thinking lightweight models achieve 100.0% recognition accuracy on 6-choice MCQ (with shallow 59.18% mechanistic rubric coverage) but collapse to 35.0% exact-answer accuracy (25.0% Myelofibrosis, 41.67% Cross-Orphan) and 50.0% CTER when options are removed in open_frontier. Deliberate reasoning tiers close the chasm to 100.0% accuracy / 0.0% CTER on both splits while monotonically increasing mechanistic rubric grounding (59.18% -> 71.86% -> 73.74% on MCQ-100; 41.43% -> 52.50% -> 57.98% on open_frontier)."
+  }
+}

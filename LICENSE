@@ -1,0 +1,15 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Rare Disease Venture Atlas Contributors
+
+You are free to:
+  - Share — copy and redistribute the material in any medium or format
+  - Adapt — remix, transform, and build upon the material for any purpose, even commercially
+
+Under the following terms:
+  - Attribution — You must give appropriate credit to Rare Disease Venture Atlas
+    (https://rare-disease-atlas.github.io/benchmarks/rare-tx-bench.html), provide a link to
+    the license (https://creativecommons.org/licenses/by/4.0/), and indicate if changes were made.
+
+Code and evaluation harnesses in this repository (`evaluate_rare_tx.py`, `harness/`) are
+dual-licensed under the MIT License for frictionless integration into CI/CD and eval pipelines.

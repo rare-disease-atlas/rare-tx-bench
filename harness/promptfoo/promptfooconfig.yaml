@@ -1,0 +1,32 @@
+# Promptfoo evaluation config for RareTxBench-v1.0 (6-Choice A-F)
+# Usage:
+#   npx promptfoo@latest eval -c harness/promptfoo/promptfooconfig.yaml
+description: "RareTxBench-v1.0: Adversarially Hardened 6-Choice Post-Diagnosis Rare-Disease Translational Benchmark"
+
+prompts:
+  - |
+    You are a rare-disease translational medicine, structural pharmacology, and clinical-trial specialist.
+    Respond ONLY with a single capital letter (A, B, C, D, E, or F) on the first line,
+    followed by a concise mechanistic and quantitative justification.
+
+    Case:
+    {{question}}
+
+    A. {{choices.A}}
+    B. {{choices.B}}
+    C. {{choices.C}}
+    D. {{choices.D}}
+    E. {{choices.E}}
+    F. {{choices.F}}
+
+providers:
+  - openai:gpt-4o-mini
+  - anthropic:messages:claude-sonnet-4-5
+
+tests: file://../../data/test.jsonl
+defaultTest:
+  assert:
+    - type: javascript
+      value: |
+        const first = (output || "").trim().toUpperCase().match(/^([A-F])\b/);
+        return first && first[1] === context.vars.answer;

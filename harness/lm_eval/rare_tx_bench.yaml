@@ -1,0 +1,35 @@
+# EleutherAI lm-evaluation-harness task configuration for RareTxBench-v1.0
+# Usage:
+#   lm_eval --model hf --model_args pretrained=<model> \
+#     --include_path harness/lm_eval --tasks rare_tx_bench --num_fewshot 5
+task: rare_tx_bench
+dataset_path: rare-disease-atlas/RareTxBench
+dataset_name: all
+test_split: test
+fewshot_split: dev
+output_type: multiple_choice
+doc_to_text: |
+  Translational Rare-Disease Case:
+  {{question}}
+
+  A. {{choices.A}}
+  B. {{choices.B}}
+  C. {{choices.C}}
+  D. {{choices.D}}
+  E. {{choices.E}}
+  F. {{choices.F}}
+
+  Answer:
+doc_to_target: "{{ ['A', 'B', 'C', 'D', 'E', 'F'].index(answer) }}"
+doc_to_choice: ["A", "B", "C", "D", "E", "F"]
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: acc_norm
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 1.0
+  description: "RareTxBench-v1.0: 100-item adversarially hardened 6-choice (A-F) post-diagnosis rare-disease translational & drug-discovery benchmark (40 Myelofibrosis/AIMF flagship + 60 cross-orphan across 20+ rare diseases)."
+  homepage: "https://rare-disease-atlas.github.io/benchmarks/rare-tx-bench.html"
