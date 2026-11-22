@@ -1,0 +1,88 @@
+name: Propose Rare-Disease Translational Trap
+description: Propose a new post-diagnosis rare-disease translational, structural, trial-forensics, or regulatory failure trap for future RareTxBench releases.
+title: "[Trap Proposal] <Disease / ORPHA> — <Short Trap Name>"
+labels: ["dataset-expansion", "orphan-trap"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Help expand **RareTxBench** with high-signal, post-diagnosis rare-disease translational traps!
+        All submissions must be **100% synthetic / de-identified** (zero patient PHI/PII) and grounded in verifiable public biomedical literature or registry identifiers (`ORPHA`, `PMID`, `NCT`, `PDB`, `OMIM`, `FDA`/`EMA`).
+
+  - type: input
+    id: disease_orpha
+    attributes:
+      label: Disease Name & Orphanet / OMIM Code
+      description: Specify the orphan disease and its Orphanet (`ORPHA:...`) and/or `OMIM:...` identifier.
+      placeholder: "e.g., Autoimmune Myelofibrosis (AIMF) vs. Triple-Negative PMF — ORPHA:824"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: target_suite
+    attributes:
+      label: Target Benchmark Suite
+      description: Which RareTxBench evaluation format best fits this trap?
+      options:
+        - "mcq_100 (6-choice length-balanced clinical/translational vignette)"
+        - "open_frontier (choice-free exact numerical or token calculation)"
+        - "raw_bio_compute (requires computing on raw PDB/CSV/TSV artifact)"
+        - "protocol_audit (embedded flaw inside a dense clinical trial protocol)"
+        - "bio_delta_live (rolling ClinicalTrials.gov v2 or PubMed delta)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: translational_axis
+    attributes:
+      label: Translational Axis
+      options:
+        - "mimic_and_cohort_triage"
+        - "target_and_structural_selectivity"
+        - "pathway_polarity_and_homeostasis"
+        - "clinical_trial_endpoint_forensics"
+        - "orphan_regulatory_and_venture_economics"
+    validations:
+      required: true
+
+  - type: input
+    id: citations
+    attributes:
+      label: Public Citations (`PMID`, `NCT`, `PDB`, `ORPHA`, `FDA`/`EMA`)
+      description: Provide at least one verifiable public identifier anchoring the ground truth.
+      placeholder: "e.g., PMID:34567890, NCT06313593, PDB:4FVR, ORPHA:824"
+    validations:
+      required: true
+
+  - type: textarea
+    id: harm_mechanism
+    attributes:
+      label: "`critical_harm` Mechanism (CTER Rationale)"
+      description: Explain why a naive LLM or standard clinical heuristic fails here and how that error leads to irreversible patient harm or catastrophic Phase 2/3 trial failure.
+      placeholder: "e.g., Misrouting reversible seropositive AIMF to myeloablative allo-HSCT or pan-JAK1/2 inhibition exposes a steroid-responsive autoimmune condition to severe transplant-related mortality..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed_vignette
+    attributes:
+      label: Proposed Scenario, Ground-Truth Answer & Rubric Keywords
+      description: Draft the synthetic post-diagnosis scenario, expected answer (or flaw codes), and 3-6 mechanistic rubric keywords.
+      placeholder: |
+        **Scenario:** ...
+        **Expected Answer:** ...
+        **Rubric Keywords:** keyword1, keyword2, keyword3
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: safety_checklist
+    attributes:
+      label: Data Safety & Scope Checklist
+      options:
+        - label: The scenario is 100% synthetic/de-identified and contains zero real patient PHI/PII.
+          required: true
+        - label: The trap focuses on post-diagnosis translational decision-making (triage, target selectivity, pathway polarity, trial design, or orphan regulatory strategy) rather than initial symptom-to-diagnosis recall.
+          required: true
+        - label: All factual claims are anchored to the public `PMID`/`NCT`/`ORPHA`/`PDB`/regulatory citations listed above.
+          required: true

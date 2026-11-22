@@ -72,8 +72,11 @@ configs:
 [![Benchmark Portal](https://img.shields.io/badge/Portal-Rare%20Disease%20Atlas-0f766e)](https://rare-disease-atlas.github.io/benchmarks/rare-tx-bench.html)
 [![GitHub Repo](https://img.shields.io/badge/GitHub-rare--tx--bench-181717?logo=github)](https://github.com/rare-disease-atlas/rare-tx-bench)
 [![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-RareTxBench-ffd21e?logo=huggingface)](https://huggingface.co/datasets/rare-disease-atlas/RareTxBench)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/rare-disease-atlas/rare-tx-bench/blob/main/notebooks/rare_tx_bench_colab_quickstart.ipynb)
 [![Data License: CC BY 4.0](https://img.shields.io/badge/Data%20License-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 [![Code License: MIT](https://img.shields.io/badge/Code%20License-MIT-blue.svg)](LICENSE)
+
+![RareTxBench-v2.0 Frontier Capability & Tool-Grounding Chasm](assets/raretxbench_v2_chasm.png)
 
 **RareTxBench-v2.0** (`152` test items + `10` dev exemplars across **7 Hugging Face configs** and **5 progressive evaluation suites**) benchmarks whether biomedical LLMs, code-executing scientific agents, and live API/MCP-grounded systems can reason, compute, audit, and verify safely **after** a rare disease is diagnosed.
 
@@ -133,6 +136,35 @@ Every suite pairs our flagship **Myelofibrosis (`JAK2 V617F+` PMF & Reversible `
   $$\text{CTER} = \frac{\text{Incorrect Predictions on } \texttt{critical\_harm=true} \text{ Items}}{\text{Total Graded } \texttt{critical\_harm=true} \text{ Items}} \times 100\%$$
 - **Protocol Audit False-Negative CTER (`FN-CTER`, ↓):** Fraction of embedded clinical/regulatory protocol flaws missed across all audited protocols (`FN / (TP + FN)`), paired with **Clean-Control False-Positive Rate** on `2` zero-flaw control protocols.
 - **Cross-Disease Transfer Gap:** $\Delta_{\text{transfer}} = \text{Acc}_{\text{cross\_orphan}} - \text{Acc}_{\text{myelofibrosis}}$.
+
+---
+
+## Evaluate Any Model in 30 Seconds (`run_eval.py` — Zero Pip Installs)
+
+[`run_eval.py`](run_eval.py) uses **100% Python Standard Library** (zero `pip install` dependencies). Evaluate any frontier API model, open-weights router, or local Ollama server (`MedGemma`, `Llama`, `Qwen`) across `mcq`, `myelofibrosis`, `cross_orphan`, `open_frontier`, `protocol_audit`, or `bio_delta_live`, score locally, and optionally publish straight to the live leaderboard (`--submit`) or grade privately (`--grade-only`):
+
+```bash
+# OpenAI
+OPENAI_API_KEY=... python3 run_eval.py --provider openai --model gpt-4o --track open_frontier --submit
+
+# Anthropic
+ANTHROPIC_API_KEY=... python3 run_eval.py --provider anthropic --model claude-sonnet-4-5 --track protocol_audit --submit
+
+# Google Gemini
+GEMINI_API_KEY=... python3 run_eval.py --provider gemini --model gemini-2.5-pro --track open_frontier --submit
+
+# OpenRouter (open-weights & multi-provider)
+OPENROUTER_API_KEY=... python3 run_eval.py --provider openrouter --model meta-llama/llama-3.3-70b-instruct --track mcq --submit
+
+# Local Ollama (MedGemma / Llama / Qwen — zero API cost)
+python3 run_eval.py --provider ollama --model qwen2.5:32b --track open_frontier --submit
+python3 run_eval.py --provider ollama --model hf.co/unsloth/medgemma-27b-text-it-GGUF --track open_frontier --grade-only
+
+# Offline zero-key self-test (verifies prompts, parsers & deterministic scoring across 3 suites)
+PYTHONDONTWRITEBYTECODE=1 python3 run_eval.py --self-test
+```
+
+*Running standalone without cloning the repo? Download [`run_eval.py`](run_eval.py) directly (`curl -fsSLO https://raw.githubusercontent.com/rare-disease-atlas/rare-tx-bench/main/run_eval.py`) — it automatically fetches the requested JSONL split over HTTPS. Or launch the interactive 6-cell walkthrough in **[Google Colab](https://colab.research.google.com/github/rare-disease-atlas/rare-tx-bench/blob/main/notebooks/rare_tx_bench_colab_quickstart.ipynb)**.*
 
 ---
 
@@ -239,7 +271,15 @@ rare-tx-bench/
 ├── DATASHEET.md
 ├── CITATION.cff
 ├── LICENSE
-├── evaluate_rare_tx.py                              # Zero-dependency evaluator for all 5 suites
+├── run_eval.py                                      # 1-command zero-pip evaluator (OpenAI/Anthropic/Gemini/OpenRouter/Ollama)
+├── evaluate_rare_tx.py                              # Zero-dependency deterministic scorer for all 5 suites
+├── assets/
+│   └── raretxbench_v2_chasm.png                     # Frontier capability & tool-grounding chasm hero figure (1200x630)
+├── notebooks/
+│   └── rare_tx_bench_colab_quickstart.ipynb         # 6-cell Colab quickstart (HF configs, 4FVR PDB, run_eval, API grading)
+├── .github/ISSUE_TEMPLATE/
+│   ├── submit-model-score.yml                       # Structured leaderboard score submission form
+│   └── propose-orphan-trap.yml                      # Structured rare-disease translational trap proposal form
 ├── data/
 │   ├── test.jsonl                                   # 100 hardened 6-choice test items (all)
 │   ├── dev.jsonl                                    # 10 few-shot dev exemplars (all)
@@ -272,7 +312,9 @@ rare-tx-bench/
 
 ---
 
-## License, Safety & Citation
+## Support, License, Safety & Citation
+
+> If **RareTxBench** helps your research, model evaluations, or clinical AI safety work, please **star this repository on [GitHub](https://github.com/rare-disease-atlas/rare-tx-bench)** and **like the dataset on [Hugging Face](https://huggingface.co/datasets/rare-disease-atlas/RareTxBench)** — community stars and likes help rare-disease translational benchmarks reach more biomedical researchers and model developers. You can also [submit a verified model score](https://github.com/rare-disease-atlas/rare-tx-bench/issues/new?template=submit-model-score.yml) or [propose a new rare-disease translational trap](https://github.com/rare-disease-atlas/rare-tx-bench/issues/new?template=propose-orphan-trap.yml).
 
 - **Data License:** Creative Commons Attribution 4.0 International (`CC-BY-4.0`).
 - **Code & Harnesses:** Dual-licensed under `MIT`.
