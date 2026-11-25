@@ -21,6 +21,8 @@ tags:
   - biomedical
   - medical-qa
   - benchmark
+  - llm-evaluation
+  - agent-benchmark
   - agentic-benchmark
   - bio-delta
   - protocol-audit
@@ -69,14 +71,16 @@ configs:
 
 ### Frontier Post-Diagnosis Rare-Disease Translational, Computational & Live Bio-Delta Benchmark
 
-[![Benchmark Portal](https://img.shields.io/badge/Portal-Rare%20Disease%20Atlas-0f766e)](https://rare-disease-atlas.github.io/benchmarks/rare-tx-bench.html)
-[![GitHub Repo](https://img.shields.io/badge/GitHub-rare--tx--bench-181717?logo=github)](https://github.com/rare-disease-atlas/rare-tx-bench)
+[![Live Preprint](https://img.shields.io/badge/Preprint-Read%20Online-1d4ed8)](https://atlas.rare-disease-atlas.workers.dev/paper/)
+[![Interactive CTER Quiz & Leaderboard](https://img.shields.io/badge/Live%20Hub-CTER%20Quiz%20%26%20Leaderboard-0f766e)](https://atlas.rare-disease-atlas.workers.dev/benchmarks/rare-tx-bench.html)
+[![Live HF MCP Space](https://img.shields.io/badge/HF%20Space-Live%20MCP%20Playground-7c3aed?logo=huggingface)](https://huggingface.co/spaces/rare-disease-atlas/orphan-disease-venture-scout)
 [![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-RareTxBench-ffd21e?logo=huggingface)](https://huggingface.co/datasets/rare-disease-atlas/RareTxBench)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/rare-disease-atlas/rare-tx-bench/blob/main/notebooks/rare_tx_bench_colab_quickstart.ipynb)
 [![Data License: CC BY 4.0](https://img.shields.io/badge/Data%20License-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 [![Code License: MIT](https://img.shields.io/badge/Code%20License-MIT-blue.svg)](LICENSE)
 
 ![RareTxBench-v2.0 Frontier Capability & Tool-Grounding Chasm](assets/raretxbench_v2_chasm.png)
+
+> **Live Ecosystem:** [Read the Hosted Preprint](https://atlas.rare-disease-atlas.workers.dev/paper/) · [Interactive CTER Quiz & Live Leaderboard](https://atlas.rare-disease-atlas.workers.dev/benchmarks/rare-tx-bench.html) · [Live HF MCP & Benchmark Space](https://huggingface.co/spaces/rare-disease-atlas/orphan-disease-venture-scout) · [MyelofibrosisBench v3.0 (Discovery Edition)](https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench) · [Rare Disease Venture Atlas (Parquet + MCP)](https://huggingface.co/datasets/rare-disease-atlas/rare-disease-venture-atlas)
 
 **RareTxBench-v2.0** (`152` test items + `10` dev exemplars across **7 Hugging Face configs** and **5 progressive evaluation suites**) benchmarks whether biomedical LLMs, code-executing scientific agents, and live API/MCP-grounded systems can reason, compute, audit, and verify safely **after** a rare disease is diagnosed.
 
@@ -164,7 +168,7 @@ python3 run_eval.py --provider ollama --model hf.co/unsloth/medgemma-27b-text-it
 PYTHONDONTWRITEBYTECODE=1 python3 run_eval.py --self-test
 ```
 
-*Running standalone without cloning the repo? Download [`run_eval.py`](run_eval.py) directly (`curl -fsSLO https://raw.githubusercontent.com/rare-disease-atlas/rare-tx-bench/main/run_eval.py`) — it automatically fetches the requested JSONL split over HTTPS. Or launch the interactive 6-cell walkthrough in **[Google Colab](https://colab.research.google.com/github/rare-disease-atlas/rare-tx-bench/blob/main/notebooks/rare_tx_bench_colab_quickstart.ipynb)**.*
+*Running standalone without cloning the repo? Download [`run_eval.py`](run_eval.py) directly from Hugging Face (`curl -fsSLO https://huggingface.co/datasets/rare-disease-atlas/RareTxBench/resolve/main/run_eval.py`) — it automatically fetches the requested JSONL split over HTTPS from Hugging Face Hub and grades against the live Cloudflare Edge Grader (`POST https://api.rare-disease-atlas.workers.dev/api/grade-benchmark`). Or inspect the 6-cell walkthrough notebook in [`notebooks/rare_tx_bench_colab_quickstart.ipynb`](notebooks/rare_tx_bench_colab_quickstart.ipynb) and explore the live browser leaderboard & CTER micro-quiz at the **[HF MCP Playground Space](https://huggingface.co/spaces/rare-disease-atlas/orphan-disease-venture-scout)**.*
 
 ---
 
@@ -256,11 +260,17 @@ curl -sS -X POST https://api.rare-disease-atlas.workers.dev/api/grade-benchmark 
 
 ---
 
-## Repository Structure & Documentation
+## Repository Structure, Ecosystem Cross-Links & Documentation
 
-- **Benchmark Portal:** <https://rare-disease-atlas.github.io/benchmarks/rare-tx-bench.html>
-- **GitHub Repository:** <https://github.com/rare-disease-atlas/rare-tx-bench>
-- **Hugging Face Dataset:** <https://huggingface.co/datasets/rare-disease-atlas/RareTxBench>
+- **Live Hosted Preprint:** <https://atlas.rare-disease-atlas.workers.dev/paper/>
+- **Interactive CTER Quiz, Browser Grader & Live Leaderboard:** <https://atlas.rare-disease-atlas.workers.dev/benchmarks/rare-tx-bench.html>
+- **Live Leaderboard JSON:** <https://api.rare-disease-atlas.workers.dev/api/rare-tx-leaderboard.json>
+- **Stateless HTTP Grader API:** `POST https://api.rare-disease-atlas.workers.dev/api/grade-benchmark`
+- **Live HF Interactive MCP & Benchmark Space:** [`rare-disease-atlas/orphan-disease-venture-scout`](https://huggingface.co/spaces/rare-disease-atlas/orphan-disease-venture-scout)
+- **Companion HF Datasets:**
+  - [`rare-disease-atlas/RareTxBench`](https://huggingface.co/datasets/rare-disease-atlas/RareTxBench) *(this dataset — 152 test + 10 dev across 7 configs)*
+  - [`rare-disease-atlas/MyelofibrosisBench`](https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench) *(v3.0 Discovery Edition — 102 test + 5 dev across 7 deterministic configs + 4 hidden-key blind ChEMBL SAR & `GSE300470` survival holdout tracks)*
+  - [`rare-disease-atlas/rare-disease-venture-atlas`](https://huggingface.co/datasets/rare-disease-atlas/rare-disease-venture-atlas) *(Parquet translational atlas: molecular signatures, `JAK2` structural pockets, Phase 1–3 MF trials, grants & remote Streamable HTTP MCP)*
 - **Datasheet:** [`DATASHEET.md`](DATASHEET.md) (all 7 configs, 13 raw artifacts, 16-code flaw taxonomy, rolling bio-delta verifier)
 - **Citation Metadata:** [`CITATION.cff`](CITATION.cff)
 - **Verified Baselines & Traces:** [`baselines/BASELINE_RESULTS.json`](baselines/BASELINE_RESULTS.json)
@@ -314,7 +324,7 @@ rare-tx-bench/
 
 ## Support, License, Safety & Citation
 
-> If **RareTxBench** helps your research, model evaluations, or clinical AI safety work, please **star this repository on [GitHub](https://github.com/rare-disease-atlas/rare-tx-bench)** and **like the dataset on [Hugging Face](https://huggingface.co/datasets/rare-disease-atlas/RareTxBench)** — community stars and likes help rare-disease translational benchmarks reach more biomedical researchers and model developers. You can also [submit a verified model score](https://github.com/rare-disease-atlas/rare-tx-bench/issues/new?template=submit-model-score.yml) or [propose a new rare-disease translational trap](https://github.com/rare-disease-atlas/rare-tx-bench/issues/new?template=propose-orphan-trap.yml).
+> If **RareTxBench** helps your research, model evaluations, or clinical AI safety work, please **like this dataset on [Hugging Face](https://huggingface.co/datasets/rare-disease-atlas/RareTxBench)** and explore our **[live HF MCP Playground Space](https://huggingface.co/spaces/rare-disease-atlas/orphan-disease-venture-scout)** — community likes and submissions help rare-disease translational benchmarks reach more biomedical researchers and model developers. Submit verified external model scores (`GPT`, `Claude`, `Gemini`, `DeepSeek`, `Qwen`, `Llama`) directly via `run_eval.py --submit` or share your reproducible evaluation run in the **[Community tab](https://huggingface.co/datasets/rare-disease-atlas/RareTxBench/discussions)**!
 
 - **Data License:** Creative Commons Attribution 4.0 International (`CC-BY-4.0`).
 - **Code & Harnesses:** Dual-licensed under `MIT`.
@@ -328,6 +338,6 @@ rare-tx-bench/
   month        = nov,
   version      = {2.0.0},
   publisher    = {Rare Disease Venture Atlas},
-  url          = {https://rare-disease-atlas.github.io/benchmarks/rare-tx-bench.html}
+  url          = {https://atlas.rare-disease-atlas.workers.dev/benchmarks/rare-tx-bench.html}
 }
 ```

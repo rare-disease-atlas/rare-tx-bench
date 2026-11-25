@@ -37,8 +37,9 @@ RUNNER_VERSION = "2.0.0"
 USER_AGENT = f"RareTxBench-Runner/{RUNNER_VERSION}"
 GRADE_API_URL = "https://api.rare-disease-atlas.workers.dev/api/grade-benchmark"
 REMOTE_BENCHMARK_URLS = (
+    "https://huggingface.co/datasets/rare-disease-atlas/RareTxBench/resolve/main/data/{filename}",
+    "https://atlas.rare-disease-atlas.workers.dev/benchmarks/{filename}",
     "https://api.rare-disease-atlas.workers.dev/benchmarks/{filename}",
-    "https://raw.githubusercontent.com/rare-disease-atlas/rare-tx-bench/main/data/{filename}",
 )
 
 VALID_CHOICES = ("A", "B", "C", "D", "E", "F")
@@ -662,7 +663,7 @@ def query_model(
             max_tokens=max_tokens,
             timeout=timeout,
             extra_headers={
-                "HTTP-Referer": "https://rare-disease-atlas.github.io/benchmarks/rare-tx-bench.html",
+                "HTTP-Referer": "https://atlas.rare-disease-atlas.workers.dev/benchmarks/rare-tx-bench.html",
                 "X-Title": "RareTxBench-v2.0",
             },
         )
