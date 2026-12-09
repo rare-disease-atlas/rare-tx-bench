@@ -1,0 +1,57 @@
+{
+  "title": "RareTxBench-v2.0: Frontier Post-Diagnosis Rare-Disease Translational, Computational & Live Bio-Delta Benchmark",
+  "description": "<p><strong>RareTxBench-v2.0</strong> (152 test items + 10 dev exemplars across 7 Hugging Face configs and 5 progressive suites) benchmarks whether biomedical LLMs, code-executing scientific agents, and live API/MCP-grounded systems can reason, compute, audit, and verify safely <em>after</em> a rare disease is diagnosed.</p><p>Anchored on Paired Myelofibrosis Flagships (Clonal <code>JAK2 V617F+</code> Primary Myelofibrosis <code>ORPHA:824</code> and Reversible Autoimmune Myelofibrosis <code>AIMF</code> + dual iron/hepcidin axis) paired against 20+ cross-orphan indications (53 unique Orphanet codes in <code>MCQ-100</code>), RareTxBench-v2.0 breaks static frontier saturation via <code>raw_bio_compute</code> (12 items over 13 raw RCSB PDB &amp; cohort CSV/TSV files; 0.0% tool-free Frontier vs. 100.0% code-executing agent), <code>bio_delta_live</code> (10 live ClinicalTrials.gov v2 &amp; late-2026 PubMed tasks; 20.0% tool-free Frontier / 0.0% MF vs. 100.0% live MCP/API grounding), <code>protocol_audit</code> (10 dense ~500-word Phase 2/3 protocols with 2 clean controls across a 16-code taxonomy; 30.0% &rarr; 80.0% &rarr; 90.0% EM), <code>open_frontier</code> (20 choice-free derivations), and 6-choice length-balanced <code>MCQ-100</code> (17.0% longest-option heuristic vs. 16.67% chance), scored with Catastrophic Translational Error Rate (<code>CTER</code> &amp; <code>FN-CTER</code>).</p><p>Data licensed under <code>CC-BY-4.0</code>; evaluators and harnesses under <code>MIT</code>.</p>",
+  "upload_type": "dataset",
+  "publication_date": "2026-11-21",
+  "version": "2.0.0",
+  "creators": [
+    {
+      "name": "Rare Disease Venture Atlas Consortium"
+    }
+  ],
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "RareTxBench",
+    "rare disease",
+    "orphan drug",
+    "post-diagnosis translational reasoning",
+    "myelofibrosis",
+    "JAK2 V617F",
+    "autoimmune myelofibrosis",
+    "AIMF",
+    "structural biology",
+    "clinical protocol audit",
+    "bio-delta",
+    "catastrophic translational error rate",
+    "CTER",
+    "LLM benchmark",
+    "agentic benchmark"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://rare-disease-atlas.github.io/paper/",
+      "relation": "isDocumentedBy",
+      "scheme": "url",
+      "resource_type": "publication-report"
+    },
+    {
+      "identifier": "https://rare-disease-atlas.github.io/benchmarks/rare-tx-bench.html",
+      "relation": "isSupplementTo",
+      "scheme": "url",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://huggingface.co/datasets/rare-disease-atlas/RareTxBench",
+      "relation": "isIdenticalTo",
+      "scheme": "url",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://github.com/rare-disease-atlas/rare-tx-bench",
+      "relation": "isDerivedFrom",
+      "scheme": "url",
+      "resource_type": "software"
+    }
+  ]
+}
