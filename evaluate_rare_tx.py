@@ -1,27 +1,30 @@
 #!/usr/bin/env python3
 """
-RareTxBench-v2.0 Deterministic Evaluator (`evaluate_rare_tx.py`)
-================================================================
+RareTxBench-v3.0 (Discovery Edition) Deterministic Evaluator (`evaluate_rare_tx.py`)
+====================================================================================
 100% Python standard-library evaluation harness for biomedical, translational,
-structural-pharmacology, clinical-trial, and orphan-regulatory AI agents on
-RareTxBench-v2.0 (152 test items + 10 dev exemplars across 7 Hugging Face
-configs: mcq_100, myelofibrosis, cross_orphan, open_frontier, raw_bio_compute,
-protocol_audit, and bio_delta_live).
+structural-pharmacology, clinical-trial, orphan-regulatory, and hidden-key
+discovery AI agents on RareTxBench-v3.0:
+  - 5 Deterministic Suites (152 test items + 10 dev exemplars across 7 HF configs):
+    `all` (`mcq_100`), `myelofibrosis`, `cross_orphan`, `open_frontier`,
+    `raw_bio_compute`, `protocol_audit`, and `bio_delta_live`.
+  - 2 Hidden-Key Cross-Orphan Discovery v3.0 Tracks (`discovery_v3/`):
+    1. `rare_clinvar_temporal_holdout` (Live 2025-2026 NCBI ClinVar 2+★ germline
+       missense + UniProt 21-mers across 50 Orphanet genes; 1,100 train -> 200 blind test)
+    2. `rare_orphan_kinase_sar` (Live EBI ChEMBL TYK2 / CHEMBL3553 JH1+JH2 out-of-series
+       SAR; 2,100 train <=2021 -> 100 blind test >=2022 across 35 papers, 95% novel scaffolds)
 
 Core Metrics Reported:
   1. Overall Accuracy (`RareTxBench-100`)
-  2. Dual-Track Breakdown:
-       - Myelofibrosis Flagship Deep-Dive Track (40 items)
-       - Cross-Orphan Generalization Track (60 items, 20+ diseases)
-       - Cross-Disease Transfer Gap (Cross-Orphan % - Myelofibrosis %)
-  3. Catastrophic Translational Error Rate (`CTER`, lower is better):
-       - Error rate on `critical_harm: true` items (irreversible patient harm
-         or catastrophic Phase 2/3 safety/efficacy failure traps)
+  2. Dual-Track Breakdown (`myelofibrosis` vs `cross_orphan` + Transfer Gap)
+  3. Catastrophic Translational Error Rate (`CTER`, lower is better)
   4. 5-Axis Translational Profile (20 items per axis)
   5. Mechanistic Reasoning Grounding (`keyword_coverage_pct` on rubric terms)
+  6. Hidden-Key Discovery v3.0 Remote Grading (`--grade-discovery`)
 
 Usage:
-  # Run built-in schema, balance, length-parity, citation, zero-PII, and mock self-tests:
+  # Run built-in schema, balance, length-parity, citation, zero-PII, mock, and
+  # Discovery v3.0 zero-leakage self-tests:
   PYTHONDONTWRITEBYTECODE=1 python3 evaluate_rare_tx.py --self-test
 
   # Score local predictions JSONL:
@@ -29,21 +32,21 @@ Usage:
       --predictions path/to/predictions.jsonl \
       --output-json path/to/score_report.json
 
-  # Grade remotely via stateless Rare Disease Venture Atlas API:
-  PYTHONDONTWRITEBYTECODE=1 python3 evaluate_rare_tx.py \
-      --predictions path/to/predictions.jsonl \
-      --grade-via-api \
-      --model-name "example-biomed-agent-v1"
-
-Expected prediction JSONL format (one JSON object per line):
-  {"id": "rtx-001", "choice": "A", "reasoning": "Autoimmune myelofibrosis shows..."}
+  # Grade hidden-key Discovery v3.0 CSV predictions via stateless Edge Grader:
+  PYTHONDONTWRITEBYTECODE=1 python3 evaluate_rare_tx.py --grade-discovery \
+      --challenge rare_clinvar_temporal_holdout \
+      --predictions preds_clinvar.csv \
+      --model-name "example-biomed-agent-v3" --submit-anonymous-score
 """
 
 from __future__ import annotations
 
 import argparse
 import collections
+import csv
+import io
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -51,7 +54,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-BENCHMARK_VERSION = "RareTxBench-v2.0"
+BENCHMARK_VERSION = "RareTxBench-v3.0"
 EXPECTED_TEST_COUNT = 100
 EXPECTED_MF_COUNT = 40
 EXPECTED_CROSS_COUNT = 60
@@ -79,8 +82,50 @@ PII_RE = re.compile(
     r"(@gmail\.com|@yahoo\.com|@hotmail\.com|\b\d{3}-\d{2}-\d{4}\b|\bMRN[:#]?\s*\d{5,}\b)",
     re.IGNORECASE,
 )
+LOCAL_PATH_RE = re.compile(r"(/Users/|/home/|C:\\Users\\)", re.IGNORECASE)
 
 GRADE_API_URL = "https://api.rare-disease-atlas.workers.dev/api/grade-benchmark"
+DISCOVERY_GRADE_API_URL = "https://api.rare-disease-atlas.workers.dev/api/grade-discovery"
+
+DISCOVERY_CHALLENGES = (
+    "rare_clinvar_temporal_holdout",
+    "rare_orphan_kinase_sar",
+)
+DISCOVERY_CHALLENGE_SPECS: dict[str, dict[str, Any]] = {
+    "rare_clinvar_temporal_holdout": {
+        "id_col": "variant_id",
+        "value_cols": ("prob_pathogenic",),
+        "aliases": {
+            "prob_pathogenic": (
+                "prediction",
+                "pred",
+                "prob",
+                "probability",
+                "is_pathogenic",
+                "y_pred",
+                "score",
+            )
+        },
+        "prob_cols": ("prob_pathogenic",),
+        "expected_rows": 200,
+    },
+    "rare_orphan_kinase_sar": {
+        "id_col": "compound_id",
+        "value_cols": ("pred_pchembl_tyk2",),
+        "aliases": {
+            "pred_pchembl_tyk2": (
+                "prediction",
+                "pred",
+                "pchembl_tyk2",
+                "pchembl",
+                "y_pred",
+                "score",
+            )
+        },
+        "prob_cols": (),
+        "expected_rows": 100,
+    },
+}
 
 
 def resolve_default_paths() -> tuple[Path, Path]:
@@ -685,6 +730,191 @@ def grade_via_api(
         return json.loads(resp.read().decode("utf-8"))
 
 
+def parse_discovery_csv_text(csv_text: str, challenge: str) -> list[dict[str, Any]]:
+    """Parse and validate a RareTxBench-v3.0 Discovery prediction CSV in pure stdlib Python."""
+    if challenge not in DISCOVERY_CHALLENGE_SPECS:
+        raise ValueError(
+            f"Unknown discovery challenge '{challenge}'. "
+            f"Choose one of: {', '.join(DISCOVERY_CHALLENGES)}"
+        )
+    spec = DISCOVERY_CHALLENGE_SPECS[challenge]
+    reader = csv.DictReader(io.StringIO(csv_text))
+    if not reader.fieldnames:
+        raise ValueError("Discovery predictions CSV has no header row.")
+    fields = {f.strip(): f for f in reader.fieldnames if f and f.strip()}
+
+    id_col = spec["id_col"]
+    actual_id_col = fields.get(id_col) or fields.get("id")
+    if not actual_id_col:
+        raise ValueError(f"Missing ID column '{id_col}' in CSV headers: {sorted(fields)}")
+
+    col_map: dict[str, str] = {}
+    for vcol in spec["value_cols"]:
+        candidates = (vcol,) + tuple(spec["aliases"].get(vcol, ()))
+        matched = next((fields[c] for c in candidates if c in fields), None)
+        if not matched:
+            raise ValueError(
+                f"Missing required prediction column '{vcol}' for challenge '{challenge}' "
+                f"(found columns: {sorted(fields)})"
+            )
+        col_map[vcol] = matched
+
+    records: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    prob_cols = spec.get("prob_cols", ())
+    for row_num, row in enumerate(reader, start=2):
+        if not any(str(v or "").strip() for v in row.values()):
+            continue
+        rid = str(row.get(actual_id_col, "")).strip()
+        if not rid:
+            raise ValueError(f"CSV line {row_num}: empty '{id_col}'")
+        if rid in seen_ids:
+            raise ValueError(f"CSV line {row_num}: duplicate '{id_col}' value '{rid}'")
+        seen_ids.add(rid)
+
+        rec: dict[str, Any] = {id_col: rid}
+        for vcol, src_col in col_map.items():
+            raw_val = str(row.get(src_col, "")).strip()
+            try:
+                num = float(raw_val)
+            except ValueError as exc:
+                raise ValueError(
+                    f"CSV line {row_num} ({rid}): non-numeric '{vcol}' value {raw_val!r}"
+                ) from exc
+            if not math.isfinite(num):
+                raise ValueError(f"CSV line {row_num} ({rid}): non-finite '{vcol}' value {raw_val!r}")
+            if vcol in prob_cols and not (0.0 <= num <= 1.0):
+                raise ValueError(
+                    f"CSV line {row_num} ({rid}): '{vcol}'={num} must be in [0.0, 1.0]"
+                )
+            rec[vcol] = num
+        records.append(rec)
+
+    if not records:
+        raise ValueError("Discovery predictions CSV contains zero prediction rows.")
+    return records
+
+
+def load_discovery_predictions(csv_path: Path, challenge: str) -> list[dict[str, Any]]:
+    return parse_discovery_csv_text(csv_path.read_text(encoding="utf-8-sig"), challenge)
+
+
+def grade_discovery_via_api(
+    predictions: list[dict[str, Any]],
+    challenge: str,
+    model_name: str,
+    endpoint: str = DISCOVERY_GRADE_API_URL,
+    publish: bool = False,
+) -> dict[str, Any]:
+    clean_model = re.sub(r"[^A-Za-z0-9._:/-]+", "-", model_name.strip())[:80] or "anonymous-model"
+    payload = json.dumps(
+        {
+            "benchmark": "rare-tx-bench-v3-discovery",
+            "benchmark_version": BENCHMARK_VERSION,
+            "challenge": challenge,
+            "model_name": clean_model,
+            "publish_to_leaderboard": bool(publish),
+            "predictions": predictions,
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        endpoint,
+        data=payload,
+        method="POST",
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "RareTxBench-Evaluator/3.0",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def _validate_discovery_v3(repo_root: Path) -> list[str]:
+    """Validate RareTxBench-v3.0 Discovery blind schemas, zero leakage, and zero PII."""
+    for fpath in repo_root.rglob("*"):
+        if ".git" in fpath.parts:
+            continue
+        name = fpath.name
+        if (
+            "__pycache__" in fpath.parts
+            or fpath.suffix == ".pyc"
+            or name.endswith("_test_labels.csv")
+            or name.startswith("score_rare_")
+        ):
+            raise AssertionError(f"Forbidden test-key or bytecode artifact detected: {fpath}")
+
+    disc_dir = repo_root / "discovery_v3"
+    if not disc_dir.exists():
+        return []
+
+    summary: list[str] = []
+
+    # 1. ClinVar 2025-2026 Temporal Holdout
+    cv_dir = disc_dir / "clinvar_temporal"
+    cv_tr_p = cv_dir / "rare_clinvar_train.csv"
+    cv_te_p = cv_dir / "rare_clinvar_test_blind.csv"
+    assert cv_tr_p.exists() and cv_te_p.exists(), f"Missing ClinVar files in {cv_dir}"
+    with cv_tr_p.open("r", encoding="utf-8") as fh:
+        cv_tr_rows = list(csv.DictReader(fh))
+    with cv_te_p.open("r", encoding="utf-8") as fh:
+        cv_te_reader = csv.DictReader(fh)
+        cv_te_cols = list(cv_te_reader.fieldnames or [])
+        cv_te_rows = list(cv_te_reader)
+    expected_cv_cols = [
+        "variant_id", "gene_symbol", "orphanet_disease_group", "protein_length",
+        "aa_position", "rel_position", "ref_aa", "alt_aa", "blosum62_score",
+        "grantham_distance", "delta_hydrophobicity", "delta_charge",
+        "delta_molecular_weight", "local_window_21aa",
+    ]
+    assert cv_te_cols == expected_cv_cols, f"Unexpected ClinVar blind cols: {cv_te_cols}"
+    assert not (set(cv_te_cols) & {"is_pathogenic", "eval_year", "clinvar_uid", "rsid"})
+    assert len(cv_tr_rows) == 1100, f"Expected 1100 ClinVar train rows, got {len(cv_tr_rows)}"
+    assert len(cv_te_rows) == 200, f"Expected 200 ClinVar blind test rows, got {len(cv_te_rows)}"
+    tr_pos = {(r["gene_symbol"], r["aa_position"]) for r in cv_tr_rows}
+    te_pos = {(r["gene_symbol"], r["aa_position"]) for r in cv_te_rows}
+    assert not (tr_pos & te_pos), "ClinVar train/test residue position overlap detected!"
+    summary.append(f"clinvar_test_blind={len(cv_te_rows)}")
+
+    # 2. Orphan Kinase SAR (TYK2 / CHEMBL3553)
+    sar_dir = disc_dir / "orphan_sar"
+    sar_tr_p = sar_dir / "rare_orphan_sar_train.csv"
+    sar_te_p = sar_dir / "rare_orphan_sar_test_blind.csv"
+    assert sar_tr_p.exists() and sar_te_p.exists(), f"Missing TYK2 SAR files in {sar_dir}"
+    with sar_tr_p.open("r", encoding="utf-8") as fh:
+        sar_tr_rows = list(csv.DictReader(fh))
+    with sar_te_p.open("r", encoding="utf-8") as fh:
+        sar_te_reader = csv.DictReader(fh)
+        sar_te_cols = list(sar_te_reader.fieldnames or [])
+        sar_te_rows = list(sar_te_reader)
+    assert sar_te_cols == ["compound_id", "canonical_smiles"], f"Unexpected TYK2 blind cols: {sar_te_cols}"
+    assert len(sar_tr_rows) == 2100, f"Expected 2100 TYK2 train rows, got {len(sar_tr_rows)}"
+    assert len(sar_te_rows) == 100, f"Expected 100 TYK2 blind test rows, got {len(sar_te_rows)}"
+    tr_sm = {r["canonical_smiles"] for r in sar_tr_rows}
+    te_sm = {r["canonical_smiles"] for r in sar_te_rows}
+    assert not (tr_sm & te_sm), "TYK2 train/test SMILES overlap detected!"
+    summary.append(f"tyk2_sar_test_blind={len(sar_te_rows)}")
+
+    # Zero-PII check on discovery files
+    for fpath in sorted(disc_dir.rglob("*")):
+        if fpath.is_file() and fpath.suffix in (".csv", ".md", ".json"):
+            txt = fpath.read_text(encoding="utf-8")
+            assert not PII_RE.search(txt) and not LOCAL_PATH_RE.search(txt), (
+                f"PII or local path detected in {fpath}"
+            )
+
+    # Verify discovery CSV parser for both v3.0 tracks
+    dummy_csvs = {
+        "rare_clinvar_temporal_holdout": "variant_id,prob_pathogenic\nCLIN_TE_001,0.84\nCLIN_TE_002,0.12\n",
+        "rare_orphan_kinase_sar": "compound_id,pred_pchembl_tyk2\nORPH_TEST_001,7.45\nORPH_TEST_002,6.12\n",
+    }
+    for ch, csv_txt in dummy_csvs.items():
+        parsed = parse_discovery_csv_text(csv_txt, ch)
+        assert len(parsed) == 2, f"Discovery CSV parse failed for {ch}"
+
+    return summary
+
+
 def run_self_test(test_path: Path, dev_path: Path) -> None:
     print(f"[self-test] Loading test split from {test_path} ...")
     test_items = load_jsonl(test_path)
@@ -725,19 +955,24 @@ def run_self_test(test_path: Path, dev_path: Path) -> None:
     mock_res = score_predictions(test_items, mock_preds)
     assert mock_res["overall_accuracy_pct"] == 50.0, mock_res
 
+    # 3. RareTxBench-v3.0 Discovery tracks (zero-leakage & parser self-test)
+    repo_root = Path(__file__).resolve().parent
+    disc_summary = _validate_discovery_v3(repo_root)
+    disc_msg = f" + discovery_v3 (zero-leakage): {', '.join(disc_summary)}" if disc_summary else ""
+
     print(
         f"[self-test] PASS — {meta['benchmark']}: {meta['test_count']} test items "
         f"(MF={meta['tracks']['myelofibrosis']}, Cross-Orphan={meta['tracks']['cross_orphan']}, "
         f"balance={meta['answer_balance']}, critical_harm={meta['critical_harm_items']}, "
         f"max_len_ratio={meta['max_option_length_ratio']}, "
         f"correct_longest={meta['correct_is_longest_pct']}%) + {meta['dev_count']} dev items; "
-        f"oracle=100.0% (CTER=0.0%), mock=50.0% (CTER={mock_res['cter_pct']}%)."
+        f"oracle=100.0% (CTER=0.0%), mock=50.0% (CTER={mock_res['cter_pct']}%){disc_msg}."
     )
 
 
 def main() -> int:
     default_test, default_dev = resolve_default_paths()
-    parser = argparse.ArgumentParser(description="RareTxBench-v2.0 deterministic evaluator")
+    parser = argparse.ArgumentParser(description="RareTxBench-v3.0 deterministic & Discovery evaluator")
     parser.add_argument("--test-file", type=Path, default=default_test)
     parser.add_argument("--dev-file", type=Path, default=default_dev)
     parser.add_argument("--predictions", type=Path, default=None)
@@ -751,6 +986,14 @@ def main() -> int:
     parser.add_argument("--bio-delta-file", type=Path, default=default_test.parent / "bio_delta_live_test.jsonl")
     parser.add_argument("--protocol-audit", action="store_true", help="Grade protocol_audit multi-flaw detection split.")
     parser.add_argument("--protocol-audit-file", type=Path, default=default_test.parent / "protocol_audit_test.jsonl")
+    parser.add_argument("--grade-discovery", action="store_true", help="Parse Discovery v3.0 CSV and POST to Edge Grader.")
+    parser.add_argument(
+        "--challenge",
+        choices=DISCOVERY_CHALLENGES,
+        default=None,
+        help="Hidden-key Discovery v3.0 challenge track for --grade-discovery.",
+    )
+    parser.add_argument("--discovery-endpoint", type=str, default=DISCOVERY_GRADE_API_URL)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--grade-via-api", action="store_true")
     parser.add_argument("--submit-anonymous-score", action="store_true")
@@ -762,7 +1005,36 @@ def main() -> int:
         return 0
 
     if not args.predictions:
-        parser.error("Provide --predictions <file.jsonl> or --self-test.")
+        parser.error("Provide --predictions <file.(jsonl|csv)> or --self-test.")
+
+    if args.grade_discovery:
+        if not args.challenge:
+            parser.error("--challenge is required when using --grade-discovery.")
+        try:
+            disc_preds = load_discovery_predictions(args.predictions, args.challenge)
+        except (OSError, ValueError) as exc:
+            print(f"Discovery CSV error: {exc}", file=sys.stderr)
+            return 1
+        try:
+            report = grade_discovery_via_api(
+                disc_preds,
+                challenge=args.challenge,
+                model_name=args.model_name or "anonymous-model",
+                endpoint=args.discovery_endpoint,
+                publish=bool(args.submit_anonymous_score),
+            )
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="replace")
+            print(f"Discovery grading HTTP {exc.code} ({args.discovery_endpoint}): {err_body}", file=sys.stderr)
+            return 2
+        except urllib.error.URLError as exc:
+            print(f"Discovery grading error ({args.discovery_endpoint}): {exc}", file=sys.stderr)
+            return 2
+        rendered = json.dumps(report, indent=2, ensure_ascii=False)
+        print(rendered)
+        if args.output_json:
+            args.output_json.write_text(rendered + "\n", encoding="utf-8")
+        return 0
 
     preds = load_jsonl(args.predictions)
 

@@ -1,0 +1,44 @@
+{
+  "track_name": "rare_clinvar_temporal_holdout",
+  "benchmark": "RareTxBench-v3.0 (Discovery Edition)",
+  "source": "Live NCBI ClinVar E-utilities (2+ star expert-reviewed / multiple-submitter no-conflict germline missense variants) + Live UniProt REST API canonical human protein sequences",
+  "split_protocol": {
+    "train_last_evaluated": "<=2024-12-31",
+    "test_last_evaluated": ">=2025-01-01 (2025-2026 temporal holdout)",
+    "n_train": 1100,
+    "n_train_pathogenic": 550,
+    "n_train_benign": 550,
+    "n_train_genes": 57,
+    "n_test": 200,
+    "n_test_genes": 50,
+    "n_test_disease_groups": 37,
+    "test_per_gene_class_balance": "Exact 1:1 pathogenic:benign per gene (gene-prior-only AUROC = 0.5000)",
+    "residue_position_overlap_train_test": 0,
+    "aa_substitution_overlap_train_test": 0,
+    "uniprot_ref_aa_alignment_verified": "100%"
+  },
+  "target_column": "is_pathogenic",
+  "primary_metric": "auroc",
+  "secondary_metrics": [
+    "auprc",
+    "brier_score",
+    "balanced_accuracy",
+    "mcc"
+  ],
+  "blind_test_columns": [
+    "variant_id",
+    "gene_symbol",
+    "orphanet_disease_group",
+    "protein_length",
+    "aa_position",
+    "rel_position",
+    "ref_aa",
+    "alt_aa",
+    "blosum62_score",
+    "grantham_distance",
+    "delta_hydrophobicity",
+    "delta_charge",
+    "delta_molecular_weight",
+    "local_window_21aa"
+  ]
+}

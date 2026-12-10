@@ -1,0 +1,38 @@
+{
+  "track_name": "rare_orphan_kinase_sar",
+  "benchmark": "RareTxBench-v3.0 (Discovery Edition)",
+  "target_gene": "TYK2",
+  "target_name": "Non-receptor tyrosine-protein kinase TYK2",
+  "target_chembl_id": "CHEMBL3553",
+  "uniprot_accession": "P29597",
+  "orphan_indication_axis": "Systemic Lupus Erythematosus (SLE) / Systemic Sclerosis / Autoimmune Myelofibrosis (AIMF) / Rare Interferonopathies",
+  "source": "Live EBI ChEMBL REST API (biochemical assay_type=B, standard_type=IC50, standard_relation='=', pchembl_value not null)",
+  "split_protocol": {
+    "train_years": "<=2021",
+    "test_years": ">=2022",
+    "n_train": 2100,
+    "n_train_papers": 127,
+    "n_test": 100,
+    "n_test_distinct_papers": 35,
+    "max_ecfp4_tanimoto_to_all_pre2022": 0.75,
+    "median_ecfp4_tanimoto_to_all_pre2022": 0.3591,
+    "novel_murcko_scaffold_fraction": 0.95,
+    "tanimoto_cap": 0.75,
+    "intra_test_tanimoto_cap": 0.8,
+    "cross_benchmark_mf_v3_test_overlap": 0
+  },
+  "target_column": "pchembl_tyk2",
+  "active_threshold": "pchembl_tyk2 >= 7.0 (IC50 <= 100 nM)",
+  "primary_metric": "spearman_rho",
+  "secondary_metrics": [
+    "pearson_r",
+    "auroc",
+    "rmse",
+    "mae",
+    "precision_at_10"
+  ],
+  "blind_test_columns": [
+    "compound_id",
+    "canonical_smiles"
+  ]
+}

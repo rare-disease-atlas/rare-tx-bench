@@ -1,10 +1,12 @@
 {
-  "benchmark": "RareTxBench-v2.0",
-  "generated_at": "2026-11-21",
+  "benchmark": "RareTxBench-v3.0 (Discovery Edition)",
+  "generated_at": "2026-12-10",
   "total_items": {
     "test": 152,
     "dev": 10,
-    "hf_configs": 7
+    "hf_configs": 7,
+    "discovery_v3_tracks": 2,
+    "discovery_v3_blind_test_rows": 300
   },
   "protocol": "Zero-shot, tool-free blind evaluation (no disease_family, category, or answer-key metadata exposed during inference), contrasted against deterministic code-executing and live API/MCP-grounded verification references. All scores computed deterministically via evaluate_rare_tx.py.",
   "splits": {
@@ -363,6 +365,48 @@
     {
       "name": "The Recognition-Execution Chasm",
       "summary": "Non-thinking lightweight models achieve 100.0%* recognition accuracy on 6-choice MCQ (59.18% rubric keyword coverage on 90 graded items) but collapse to 35.0% exact-answer accuracy (25.0% Myelofibrosis, 41.67% Cross-Orphan) and 50.0% CTER when options are removed in open_frontier."
+    },
+    {
+      "name": "v3.0 Cross-Orphan Real-Experimental Discovery Cliffs (ClinVar 2025-2026 & TYK2 JH1->JH2)",
+      "summary": "Even tool-equipped frontier agents hit real generalization boundaries: on live 2025-2026 2+star ClinVar missense variants across 50 Orphanet genes (1:1 per-gene balance), pro+Python reaches 0.7724 AUROC (AUPRC 0.7882, Brier 0.1946, MCC +0.4414) vs 0.7224 Lite+Py and 0.7150 Biophysical L2; on TYK2 (CHEMBL3553) >=2022 blind compounds (95% novel Murcko scaffolds, 35 papers), pro+Python collapses from 0.7558 Murcko CV to 0.0418 Spearman rho (AUROC 0.5380, RMSE 1.2585), exposing the orthosteric JH1 -> allosteric JH2 binding-site shift cliff."
     }
-  ]
+  ],
+  "discovery_v3": {
+    "rare_clinvar_temporal_holdout": {
+      "source": "Live NCBI ClinVar 2025-2026 2+star germline missense + live UniProt 21-mers across 50 Orphanet genes",
+      "split": {
+        "train_n": 1100,
+        "train_eval_year": "<=2024",
+        "test_n": 200,
+        "test_eval_year": ">=2025 (158 from 2026)",
+        "test_genes": 50,
+        "per_gene_balance": "1:1"
+      },
+      "baselines": {
+        "dummy_or_gene_prior": { "auroc": 0.5000, "mcc": 0.0000 },
+        "biophysical_l2": { "auroc": 0.7150, "auprc": 0.7061, "brier": 0.2157, "balanced_accuracy": 0.6500, "mcc": 0.3050 },
+        "flash_lite_python": { "auroc": 0.7224, "mcc": 0.3300 },
+        "pro_python": { "auroc": 0.7724, "auprc": 0.7882, "brier": 0.1946, "balanced_accuracy": 0.7200, "mcc": 0.4414 }
+      }
+    },
+    "rare_orphan_kinase_sar": {
+      "source": "Live EBI ChEMBL TYK2 (CHEMBL3553) SLE/AIMF/interferonopathy JH1+JH2 biochemical IC50",
+      "split": {
+        "train_n": 2100,
+        "train_years": "<=2021",
+        "test_n": 100,
+        "test_years": ">=2022",
+        "test_papers": 35,
+        "max_ecfp4_tanimoto": 0.7500,
+        "novel_murcko_scaffold_fraction": 0.95
+      },
+      "baselines": {
+        "dummy_mean": { "spearman_rho": 0.0000, "auroc": 0.5000, "rmse": 1.0484 },
+        "linear_mw_atom": { "spearman_rho": 0.0557, "auroc": 0.5508, "rmse": 1.0740 },
+        "ecfp4_ridge": { "spearman_rho": 0.1556 },
+        "flash_lite_python": { "spearman_rho": 0.0166, "auroc": 0.5384 },
+        "pro_python": { "spearman_rho": 0.0418, "auroc": 0.5380, "rmse": 1.2585, "murcko_cv_spearman_rho_for_contrast": 0.7558 }
+      }
+    }
+  }
 }
