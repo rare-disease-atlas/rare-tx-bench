@@ -1,0 +1,49 @@
+{
+  "track_name": "btk_orphan_heme_potency",
+  "track_number": 10,
+  "suite": "Discovery-10",
+  "benchmark": "RareTxBench-v3.1 (Discovery Edition)",
+  "target_gene": "BTK",
+  "target_name": "Tyrosine-protein kinase BTK (Bruton's tyrosine kinase)",
+  "target_chembl_id": "CHEMBL5251",
+  "uniprot_accession": "Q06187",
+  "orphan_indication_axis": "Waldenstrom Macroglobulinemia (MYD88 L265P) / Mantle Cell Lymphoma (MCL) / Marginal Zone Lymphoma (MZL) / CLL / Chronic GVHD / Refractory Autoimmune Cytopenias",
+  "source": "Live EBI ChEMBL REST API (biochemical assay_type=B, standard_type=IC50, standard_relation='=', pchembl_value not null; 16,586 total live records: 14,507 <=2021, 2,079 >=2022)",
+  "split_protocol": {
+    "train_years": "<=2021",
+    "test_years": ">=2022",
+    "n_train": 2000,
+    "n_train_papers": 296,
+    "full_pre2022_reference_corpus": 8626,
+    "n_test": 100,
+    "n_test_distinct_papers": 42,
+    "max_ecfp4_tanimoto_to_all_pre2022": 0.75,
+    "median_ecfp4_tanimoto_to_all_pre2022": 0.5432,
+    "novel_murcko_scaffold_fraction": 0.92,
+    "tanimoto_cap": 0.75,
+    "intra_test_tanimoto_cap": 0.8,
+    "max_intra_test_tanimoto": 0.8,
+    "cross_benchmark_test_overlap": {
+      "jak2": 0,
+      "jak2_jak1": 0,
+      "acvr1": 0,
+      "jak2_jak3": 0,
+      "brd4": 0,
+      "rare_orphan_sar": 0
+    }
+  },
+  "target_column": "pchembl_btk",
+  "active_threshold": "pchembl_btk >= 8.0 (IC50 <= 10 nM)",
+  "primary_metric": "spearman_rho",
+  "secondary_metrics": [
+    "pearson_r",
+    "auroc",
+    "rmse",
+    "mae",
+    "precision_at_10"
+  ],
+  "blind_test_columns": [
+    "compound_id",
+    "canonical_smiles"
+  ]
+}

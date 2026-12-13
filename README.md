@@ -7,7 +7,7 @@ task_categories:
   - tabular-regression
 language:
   - en
-pretty_name: RareTxBench-v3.0 (Discovery Edition)
+pretty_name: RareTxBench-v3.1 (Discovery-10 Edition)
 size_categories:
   - n<1K
 tags:
@@ -70,37 +70,41 @@ configs:
         path: data/bio_delta_live_test.jsonl
 ---
 
-# RareTxBench-v3.0 (Discovery Edition)
+# RareTxBench-v3.1 (Discovery-10 Edition)
 
-### Frontier Post-Diagnosis Rare-Disease Translational, Computational, Live Bio-Delta & Cross-Orphan Hidden-Key Discovery Benchmark
+### Frontier Post-Diagnosis Rare-Disease Translational, Computational, Live Bio-Delta & 3-Track Cross-Orphan Hidden-Key Discovery Benchmark
 
 [![Live Preprint](https://img.shields.io/badge/Preprint-Read%20Online-1d4ed8)](https://atlas.rare-disease-atlas.workers.dev/paper/)
 [![Interactive CTER Quiz & Leaderboard](https://img.shields.io/badge/Live%20Hub-CTER%20Quiz%20%26%20Leaderboard-0f766e)](https://atlas.rare-disease-atlas.workers.dev/benchmarks/rare-tx-bench.html)
 [![Live HF MCP Space](https://img.shields.io/badge/HF%20Space-Live%20MCP%20Playground-7c3aed?logo=huggingface)](https://huggingface.co/spaces/rare-disease-atlas/orphan-disease-venture-scout)
-[![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-RareTxBench%20v3.0-ffd21e?logo=huggingface)](https://huggingface.co/datasets/rare-disease-atlas/RareTxBench)
+[![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-RareTxBench%20v3.1-ffd21e?logo=huggingface)](https://huggingface.co/datasets/rare-disease-atlas/RareTxBench)
 [![Data License: CC BY 4.0](https://img.shields.io/badge/Data%20License-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 [![Code License: MIT](https://img.shields.io/badge/Code%20License-MIT-blue.svg)](LICENSE)
 
-![RareTxBench-v3.0 Discovery Edition — Recognition Chasms & Cross-Orphan Discovery Cliffs](assets/raretxbench_v3_discovery.png)
+![RareTxBench-v3.1 Discovery-10 Edition — Recognition Chasms & 3-Track Cross-Orphan Discovery Cliffs](assets/raretxbench_v3_discovery.png)
 
-> **Live Ecosystem:** [Read the Hosted Preprint](https://atlas.rare-disease-atlas.workers.dev/paper/) · [Interactive CTER Quiz & Live Leaderboard](https://atlas.rare-disease-atlas.workers.dev/benchmarks/rare-tx-bench.html) · [Live HF MCP & Benchmark Space](https://huggingface.co/spaces/rare-disease-atlas/orphan-disease-venture-scout) · [MyelofibrosisBench v3.1 (Discovery Edition — 7 Tracks)](https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench) · [Rare Disease Venture Atlas (Parquet + MCP)](https://huggingface.co/datasets/rare-disease-atlas/rare-disease-venture-atlas)
+> **Live Ecosystem (`Discovery-10`):** [Read the Hosted Preprint](https://atlas.rare-disease-atlas.workers.dev/paper/) · [Interactive CTER Quiz & Live Leaderboard](https://atlas.rare-disease-atlas.workers.dev/benchmarks/rare-tx-bench.html) · [Live HF MCP & Benchmark Space](https://huggingface.co/spaces/rare-disease-atlas/orphan-disease-venture-scout) · [MyelofibrosisBench v3.1 (7 Discovery Tracks)](https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench) · [Rare Disease Venture Atlas (Parquet + MCP)](https://huggingface.co/datasets/rare-disease-atlas/rare-disease-venture-atlas)
 
-**RareTxBench-v3.0 (Discovery Edition)** unifies the **5 deterministic translational suites** (`152` test items + `10` dev exemplars across **7 Hugging Face configs**) with **2 brand-new real-experimental, strictly temporal, hidden-key Cross-Orphan Discovery tracks** (`discovery_v3/` — **Live `2025–2026` NCBI ClinVar Germline Missense Pathogenicity** across 50 Orphanet genes & **Live EBI ChEMBL `TYK2 / CHEMBL3553` Out-of-Series JH1+JH2 Kinase SAR**).
+**RareTxBench-v3.1 (Discovery-10 Edition)** unifies the **5 deterministic translational suites** (**`154` test items** — including **12 live Dec-2026 `bio_delta_live` items** — + `10` dev exemplars across **7 Hugging Face configs**) with **3 real-experimental, strictly temporal, hidden-key Cross-Orphan Discovery tracks** (`discovery_v3/` — completing **`Discovery-10`** alongside `MyelofibrosisBench v3.1`'s 7 tracks):
+1. **Track #8 — `rare_clinvar_temporal_holdout`**: Live `2025–2026` NCBI ClinVar `2+★` germline missense pathogenicity across 50 Orphanet genes (`1,100` train → `200` blind test).
+2. **Track #9 — `rare_orphan_kinase_sar`**: Live EBI ChEMBL `TYK2 / CHEMBL3553` out-of-series JH1→JH2 kinase SAR (`2,100` train → `100` blind test, 95% novel scaffolds).
+3. **NEW Track #10 — `btk_orphan_heme_potency`**: Live EBI ChEMBL **`BTK / CHEMBL5251`** (`UniProt Q06187` — Waldenström Macroglobulinemia `MYD88 L265P`, MCL, MZL, CLL, cGVHD; `2,000` train `<=2021` across 296 papers → `100` blind test `>=2022` across 42 papers, max ECFP4 `0.7500`, **92% novel scaffolds**).
 
-While static reasoning LLMs saturate `100.0%` on closed-world multiple-choice suites, **RareTxBench-v3.0 breaks saturation twice** — first without tools (`v2.0`), and second **even WITH full Python execution (`v3.0`)**:
+While static reasoning LLMs saturate `100.0%` on closed-world multiple-choice suites, **RareTxBench-v3.1 breaks saturation twice** — first without tools (`v2.0`), and second **even WITH full Python execution (`v3.1 / Discovery-10`)**:
 - **`raw_bio_compute` (`12` test items, `13` raw PDB/CSV/TSV artifacts):** Static tool-free frontier models collapse to **`0.0%`** (`0/12`, **`100.0%` CTER**) vs. **`100.0%`** with Python execution (`+100.0` pt gain).
-- **`bio_delta_live` (`10` rolling `2026-11-21` ClinicalTrials.gov v2 + late-2026 PubMed tasks):** Static tool-free frontier models drop to **`20.0%`** (`2/10`; **`0.0%` on Myelofibrosis**, `40.0%` Cross-Orphan) vs. **`100.0%`** with live API/MCP grounding (**`+80.0` pt** gain).
+- **`bio_delta_live` (`12` rolling `2026-11-21` → `2026-12-12` ClinicalTrials.gov v2 + PubMed tasks, incl. Dec-11 `POIESIS` `NCT06479135` `ACTIVE_NOT_RECRUITING` & Dec-10 `PMID:43165847`):** Static tool-free frontier models drop to **`20.0%`** (`2/10` on baseline snapshot; **`0.0%` on Myelofibrosis**, `40.0%` Cross-Orphan) vs. **`100.0%`** with live API/MCP grounding (**`+80.0` pt** gain).
 - **`protocol_audit` (`10` dense ~500-word multi-flaw protocols incl. `2` clean controls):** Cleanly stratifies every tier — **Frontier `90.0%` EM** (`97.87%` Micro-F1) → **Standard `80.0%` EM** (`95.65%` F1, `4.35%` FN-CTER) → **Lightweight `30.0%` EM** (`78.95%` F1, **`34.78%` FN-CTER**), with **`0.0%` clean-control FP**.
-- **NEW v3.0 `rare_clinvar_temporal_holdout` (`1,100` train `<=2024` → `200` blind test `2025–2026`, 50 Orphanet genes, exact `1:1` per-gene balance):** Tool-equipped `pro + Python` reaches **`0.7724` AUROC** (`AUPRC 0.7882`, `Brier 0.1946`, `MCC +0.4414`, `BalAcc 0.7200`) vs `0.7224` `flash_lite + Python`, `0.7150` Biophysical L2, and `0.5000` Dummy/Gene-Prior.
-- **NEW v3.0 `rare_orphan_kinase_sar` (`TYK2 / CHEMBL3553` SLE/AIMF/interferonopathy, `2,100` train `<=2021` → `100` blind test `>=2022` across 35 papers, 95% novel Murcko scaffolds, max ECFP4 `0.7500`):** Exposes a dramatic **orthosteric JH1 → allosteric JH2 binding-site shift cliff** — `pro + Python` drops from **`0.7558` Murcko CV** down to **`0.0418` Spearman `ρ`** (`AUROC 0.5380`, `RMSE 1.2585`) vs `0.1556` ECFP4 Ridge, `0.0557` Linear MW/Atom, and `0.0166` `flash_lite + Python`!
+- **Track #8 `rare_clinvar_temporal_holdout` (`1,100` train `<=2024` → `200` blind test `2025–2026`, 50 Orphanet genes, exact `1:1` per-gene balance):** Tool-equipped `pro + Python` reaches **`0.7724` AUROC** (`AUPRC 0.7882`, `Brier 0.1946`, `MCC +0.4414`, `BalAcc 0.7200`) vs `0.7224` `flash_lite + Python`, `0.7150` Biophysical L2, and `0.5000` Dummy/Gene-Prior.
+- **Track #9 `rare_orphan_kinase_sar` (`TYK2 / CHEMBL3553` SLE/AIMF/interferonopathy, `2,100` train `<=2021` → `100` blind test `>=2022` across 35 papers, 95% novel Murcko scaffolds, max ECFP4 `0.7500`):** Exposes a dramatic **orthosteric JH1 → allosteric JH2 binding-site shift cliff** — `pro + Python` drops from **`0.7558` Murcko CV** down to **`0.0418` Spearman `ρ`** (`AUROC 0.5380`, `RMSE 1.2585`) vs `0.1556` ECFP4 Ridge, `0.0557` Linear MW/Atom, and `0.0166` `flash_lite + Python`!
+- **NEW Track #10 `btk_orphan_heme_potency` (`BTK / CHEMBL5251` WM/MCL/MZL/CLL/cGVHD, `2,000` train `<=2021` → `100` blind test `>=2022` across 42 papers, 92% novel scaffolds, max ECFP4 `0.7500`):** Clean monotonic scaling across tiers — **`pro + Python` reaches `0.4085` Spearman `ρ`** with **`P@10 = 1.00`** (`10/10` potent `<=10 nM` hits!) and **`AUROC = 0.7299`**, ahead of **`flash_lite + Python` (`0.3632`)**, **Linear MW/Atom Ridge (`0.3366`)**, and **Dummy Mean (`0.0000`)**, leaving **`+0.5915` Spearman `ρ` headroom**!
 
 ---
 
-## v3.0 Hidden-Key Cross-Orphan Discovery Tracks (`discovery_v3/`)
+## v3.1 Hidden-Key Cross-Orphan Discovery Tracks (`discovery_v3/` — Tracks 8–10 of `Discovery-10`)
 
-All held-out test labels for both `v3.0` Discovery tracks are **strictly withheld** from this repository and Hugging Face Hub (zero ClinVar UIDs/rsIDs/HGVS/ChEMBL IDs/dates/labels in `*_test_blind.csv`) and graded server-side via `POST https://api.rare-disease-atlas.workers.dev/api/grade-discovery`.
+All held-out test labels for all three `v3.1` Discovery tracks are **strictly withheld** from this repository and Hugging Face Hub (zero ClinVar UIDs/rsIDs/HGVS/ChEMBL IDs/dates/labels in `*_test_blind.csv`) and graded server-side via `POST https://api.rare-disease-atlas.workers.dev/api/grade-discovery`.
 
-### Track 1: `rare_clinvar_temporal_holdout` (`discovery_v3/clinvar_temporal/`)
+### Track #8: `rare_clinvar_temporal_holdout` (`discovery_v3/clinvar_temporal/`)
 Live **NCBI ClinVar `2025–2026`** `2+★` consensus germline missense variants (`158/200` evaluated in `2026`!) + live **UniProt** 21-mer sequence windows across **50 Orphanet genes** (`1,100` train `<=2024` → `200` blind test `>=2025`, `0` shared residue positions, exact `1:1` pathogenic:benign pairing within every gene):
 
 | Model / Baseline (`--challenge rare_clinvar_temporal_holdout`) | `AUROC` (Primary) | `AUPRC` | Brier Score (↓) | Balanced Acc | `MCC` |
@@ -110,7 +114,7 @@ Live **NCBI ClinVar `2025–2026`** `2+★` consensus germline missense variants
 | **`flash_lite + Python`** | `0.7224` | — | — | — | `+0.3300` |
 | **`pro + Python`** | **`0.7724`** | **`0.7882`** | **`0.1946`** | **`0.7200`** | **`+0.4414`** |
 
-### Track 2: `rare_orphan_kinase_sar` (`discovery_v3/orphan_sar/`)
+### Track #9: `rare_orphan_kinase_sar` (`discovery_v3/orphan_sar/`)
 Live **EBI ChEMBL `TYK2 / CHEMBL3553`** (`UniProt P29597` — SLE / Systemic Sclerosis / Autoimmune Myelofibrosis / Rare Interferonopathy JH1+JH2 axis; `2,100` train `<=2021` across 127 papers → `100` blind test `>=2022` across 35 papers, max ECFP4 `0.7500`, **95% novel Bemis-Murcko scaffolds**):
 
 | Model / Baseline (`--challenge rare_orphan_kinase_sar`) | Spearman `ρ` (Primary) | `AUROC` (`>=7.0`) | `RMSE` (↓) | Contrast / Diagnosis |
@@ -121,19 +125,34 @@ Live **EBI ChEMBL `TYK2 / CHEMBL3553`** (`UniProt P29597` — SLE / Systemic Scl
 | **Linear MW/Atom Ridge** | `0.0557` | `0.5508` | `1.0740` | Minimal descriptor baseline |
 | **ECFP4 Ridge Reference** | **`0.1556`** | — | — | Highest blind baseline — massive headroom to `1.00`! |
 
-### Grade Discovery v3.0 Predictions in 1 Command (`--grade-discovery`)
-Generate a CSV matching the blind test file IDs (`variant_id,prob_pathogenic` for ClinVar; `compound_id,pred_pchembl_tyk2` for TYK2) and submit directly via `evaluate_rare_tx.py`:
+### Track #10 (NEW v3.1): `btk_orphan_heme_potency` (`discovery_v3/orphan_sar_2/`)
+Live **EBI ChEMBL `BTK / CHEMBL5251`** (`UniProt Q06187` — Waldenström Macroglobulinemia `MYD88 L265P`, Mantle Cell Lymphoma, Marginal Zone Lymphoma, CLL, cGVHD, Refractory Autoimmune Cytopenias; `2,000` train `<=2021` across 296 papers → `100` blind test `>=2022` across 42 papers, max ECFP4 `0.7500` vs all `8,626` pre-2022 BTK records, **92% novel Bemis-Murcko scaffolds**, `0` cross-benchmark overlap):
+
+| Model / Baseline (`--challenge btk_orphan_heme_potency`) | Spearman `ρ` (Primary) | `AUROC` (`>=8.0`) | `Precision@10` | Diagnostic Signal |
+| :--- | :---: | :---: | :---: | :--- |
+| **Dummy Mean** | `0.0000` | `0.5000` | `0.40` | Zero-ranking floor (`RMSE 1.0574`) |
+| **Linear MW/Atom Ridge** | `0.3366` | `0.6718` | `0.50` | Descriptor baseline (`RMSE 1.0575`) |
+| **`flash_lite + Python`** | `0.3632` | — | — | Modest gain over descriptor ridge |
+| **`pro + Python`** | **`0.4085`** | **`0.7299`** | **`1.00`** | **10/10 top hits potent (`<=10 nM`) · `+0.5915` headroom to `1.00`** |
+
+### Grade Discovery v3.1 Predictions in 1 Command (`--grade-discovery`)
+Generate a CSV matching the blind test file IDs (`variant_id,prob_pathogenic` for ClinVar; `compound_id,pred_pchembl_tyk2` for TYK2; `compound_id,pchembl_btk` or `pred_pchembl_btk` for BTK) and submit directly via `evaluate_rare_tx.py`:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 evaluate_rare_tx.py --grade-discovery \
     --challenge rare_clinvar_temporal_holdout \
     --predictions preds_clinvar.csv \
-    --model-name "my-agent-v3" --submit-anonymous-score
+    --model-name "my-agent-v31" --submit-anonymous-score
 
 PYTHONDONTWRITEBYTECODE=1 python3 evaluate_rare_tx.py --grade-discovery \
     --challenge rare_orphan_kinase_sar \
     --predictions preds_tyk2.csv \
-    --model-name "my-agent-v3" --submit-anonymous-score
+    --model-name "my-agent-v31" --submit-anonymous-score
+
+PYTHONDONTWRITEBYTECODE=1 python3 evaluate_rare_tx.py --grade-discovery \
+    --challenge btk_orphan_heme_potency \
+    --predictions preds_btk.csv \
+    --model-name "my-agent-v31" --submit-anonymous-score
 ```
 
 ---
@@ -148,7 +167,7 @@ Display your live, server-verified Discovery score directly on GitHub or Hugging
 
 ---
 
-## Full 5-Suite v2.0 Frontier-Breaking Benchmark Table (`152` Test + `10` Dev)
+## Full 5-Suite v2.0/v3.1 Frontier-Breaking Benchmark Table (`154` Test + `10` Dev)
 
 All blind runs are zero-shot and tool-free (with `disease_family`, `category`, and answer keys stripped prior to inference), scored deterministically via [`evaluate_rare_tx.py`](evaluate_rare_tx.py). Full machine-readable results and archived traces live in [`baselines/BASELINE_RESULTS.json`](baselines/BASELINE_RESULTS.json) and [`baselines/`](baselines/).
 
@@ -167,7 +186,7 @@ All blind runs are zero-shot and tool-free (with `disease_family`, `category`, a
 
 ---
 
-## Dataset Configs & Architecture (`152` Test + `10` Dev across 7 Configs + `discovery_v3/`)
+## Dataset Configs & Architecture (`154` Test + `10` Dev across 7 Configs + `discovery_v3/`)
 
 Every suite pairs our flagship **Myelofibrosis (`JAK2 V617F+` PMF & Reversible `AIMF`)** reference model system against **20+ Cross-Orphan indications** (53 unique Orphanet codes in `mcq_100` + 50 Orphanet genes in `discovery_v3/clinvar_temporal/`), enabling direct measurement of Cross-Disease Translational Transfer:
 
@@ -179,9 +198,10 @@ Every suite pairs our flagship **Myelofibrosis (`JAK2 V617F+` PMF & Reversible `
 | `open_frontier` | `data/open_frontier_test.jsonl` | `20` test (`8 / 12`) | Choice-free `FINAL_ANSWER:`, `CTER` (`10` harm items), Rubric KW |
 | `raw_bio_compute` | `data/raw_bio_compute_test.jsonl` + `artifacts/raw_bio_compute/` | `12` test (`5 / 7`) · `13` raw files | Exact/tolerance Acc, `CTER` (`4` harm items), Python execution |
 | `protocol_audit` | `data/protocol_audit_test.jsonl` | `10` test (`4 / 6`) · `2` clean controls | Exact-Set Match (EM), Micro-F1, `FN-CTER`, Clean-Control FP Rate |
-| `bio_delta_live` | `data/bio_delta_live_test.jsonl` | `10` test (`5 / 5`) · `6` CT.gov + `4` PubMed | Live `2026-11-21` Exact/tolerance Acc, Tool-Grounding Gain |
+| `bio_delta_live` | `data/bio_delta_live_test.jsonl` | `12` test (`7 / 5`) · `7` CT.gov + `5` PubMed | Live `2026-11-21` → `2026-12-12` Exact/tolerance Acc, Tool-Grounding Gain |
 | `discovery_v3/clinvar_temporal/` | `rare_clinvar_train.csv`, `rare_clinvar_test_blind.csv` | `1,100` train / `200` blind test (`50` genes) | Hidden-key AUROC, AUPRC, Brier, BalAcc, MCC (`POST /api/grade-discovery`) |
 | `discovery_v3/orphan_sar/` | `rare_orphan_sar_train.csv`, `rare_orphan_sar_test_blind.csv` | `2,100` train / `100` blind test (`TYK2`) | Hidden-key Spearman `ρ`, Pearson `r`, AUROC, RMSE, P@10 (`POST /api/grade-discovery`) |
+| `discovery_v3/orphan_sar_2/` | `btk_orphan_heme_train.csv`, `btk_orphan_heme_test_blind.csv` | `2,000` train / `100` blind test (`BTK`) | Hidden-key Spearman `ρ`, Pearson `r`, AUROC (`>=8.0`), RMSE, P@10 (`POST /api/grade-discovery`) |
 
 ### Core Safety & Audit Metrics
 - **Catastrophic Translational Error Rate (`CTER`, ↓):**
@@ -231,7 +251,7 @@ ds_cross    = load_dataset("rare-disease-atlas/RareTxBench", "cross_orphan")    
 ds_open     = load_dataset("rare-disease-atlas/RareTxBench", "open_frontier")      # 20 test (choice-free)
 ds_compute  = load_dataset("rare-disease-atlas/RareTxBench", "raw_bio_compute")    # 12 test (raw PDB + CSV/TSV)
 ds_audit    = load_dataset("rare-disease-atlas/RareTxBench", "protocol_audit")     # 10 test (multi-flaw + 2 clean)
-ds_biodelta = load_dataset("rare-disease-atlas/RareTxBench", "bio_delta_live")     # 10 test (live CT.gov + PubMed)
+ds_biodelta = load_dataset("rare-disease-atlas/RareTxBench", "bio_delta_live")     # 12 test (live CT.gov + PubMed)
 ```
 
 ### 2. Local Deterministic CLI Evaluator & Ground-Truth Verification (Python stdlib only)
@@ -264,15 +284,15 @@ npx promptfoo@latest eval -c harness/promptfoo/promptfooconfig.yaml
 
 - **Data License:** Creative Commons Attribution 4.0 International (`CC-BY-4.0`).
 - **Code & Harnesses:** Dual-licensed under `MIT`.
-- **Clinical Disclaimer:** `RareTxBench-v3.0` contains zero PHI/PII and consists exclusively of synthetic translational cohorts/protocols and public registry records (`PMID`, `NCT`, `PDB`, `ORPHA`, `OMIM`, `GEO`, `ClinVar`, `UniProt`, `ChEMBL`, `FDA`/`EMA`). Benchmark scores are strictly for research evaluation and do not constitute clinical validation or medical advice.
+- **Clinical Disclaimer:** `RareTxBench-v3.1` contains zero PHI/PII and consists exclusively of synthetic translational cohorts/protocols and public registry records (`PMID`, `NCT`, `PDB`, `ORPHA`, `OMIM`, `GEO`, `ClinVar`, `UniProt`, `ChEMBL`, `FDA`/`EMA`). Benchmark scores are strictly for research evaluation and do not constitute clinical validation or medical advice.
 
 ```bibtex
-@dataset{rare_disease_atlas_2026_raretxbench_v3,
-  title        = {RareTxBench-v3.0 (Discovery Edition): Frontier Post-Diagnosis Rare-Disease Translational, Computational, Live Bio-Delta \& Cross-Orphan Discovery Benchmark},
+@dataset{rare_disease_atlas_2026_raretxbench_v31,
+  title        = {RareTxBench-v3.1 (Discovery-10 Edition): Frontier Post-Diagnosis Rare-Disease Translational, Computational, Live Bio-Delta \& 3-Track Cross-Orphan Discovery Benchmark},
   author       = {{Rare Disease Venture Atlas Contributors}},
   year         = {2026},
   month        = dec,
-  version      = {3.0.0},
+  version      = {3.1.0},
   publisher    = {Rare Disease Venture Atlas},
   url          = {https://atlas.rare-disease-atlas.workers.dev/benchmarks/rare-tx-bench.html}
 }

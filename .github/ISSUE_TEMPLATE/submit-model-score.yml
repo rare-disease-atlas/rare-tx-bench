@@ -1,21 +1,22 @@
 name: Submit Verified Model Score
-description: Submit a verified RareTxBench-v2.0 evaluation run for leaderboard review and inclusion.
-title: "[Score Submission] <Model Name> — <Track>"
+description: Submit a verified RareTxBench v3.0 evaluation run (deterministic suites or hidden-key Discovery tracks) for leaderboard review.
+title: "[Score Submission] <Model / Agent Name> — <Track>"
 labels: ["leaderboard", "model-evaluation"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for evaluating a model or agent on **RareTxBench-v2.0**!
-        You can also grade & publish directly in one command via `run_eval.py --submit` (zero pip installs) or `POST https://api.rare-disease-atlas.workers.dev/api/grade-benchmark`.
-        Use this form for verified leaderboard review, custom agentic/MCP runs, or open-weights benchmark entries.
+        Thank you for evaluating a model or agent on **RareTxBench v3.0 (Discovery Edition)**!
+        - Grade & publish deterministic runs directly via `run_eval.py --submit` (zero pip installs) or `POST https://api.rare-disease-atlas.workers.dev/api/grade-benchmark`.
+        - Grade hidden-key **Discovery v3.0** tracks (`rare_clinvar_temporal_holdout`, `rare_orphan_kinase_sar`) server-side via `evaluate_rare_tx.py --grade-discovery --challenge <track> --predictions <csv> --model-name <name> --submit-anonymous-score` or `POST https://api.rare-disease-atlas.workers.dev/api/grade-discovery`.
+        - Use this form for verified leaderboard review, custom agentic/MCP runs, or open-weights benchmark entries.
 
   - type: input
     id: model_name
     attributes:
       label: Model / Agent Name & Version
       description: Exact model identifier, checkpoint snapshot date, or agent system name.
-      placeholder: "e.g., gpt-4o-2024-11-20, claude-sonnet-4-5, MedGemma-27B-it, MyBioAgent-v2"
+      placeholder: "e.g., gpt-4o-2024-11-20, claude-sonnet-4-5, gemini-2.5-pro, MedGemma-27B-it, MyBioAgent-v2"
     validations:
       required: true
 
@@ -31,8 +32,8 @@ body:
   - type: dropdown
     id: track_evaluated
     attributes:
-      label: Track Evaluated
-      description: Select the primary RareTxBench-v2.0 suite evaluated (list additional tracks in Notes if applicable).
+      label: Primary Track Evaluated
+      description: Select the primary RareTxBench v3.0 suite or hidden-key Discovery track evaluated (list additional tracks in Notes if applicable).
       options:
         - "mcq_100 (all — 100 6-choice items)"
         - "myelofibrosis (40 flagship MF/AIMF items)"
@@ -41,7 +42,10 @@ body:
         - "protocol_audit (10 multi-flaw protocols incl. 2 clean controls)"
         - "raw_bio_compute (12 raw PDB/CSV/TSV artifact items)"
         - "bio_delta_live (10 live CT.gov v2 + PubMed items)"
-        - "Full 5-Suite Evaluation (all 152 test items)"
+        - "Full 5-Suite Deterministic Evaluation (all 152 test items)"
+        - "Discovery v3.0 — rare_clinvar_temporal_holdout (2025-2026 ClinVar 50-gene missense)"
+        - "Discovery v3.0 — rare_orphan_kinase_sar (TYK2 / CHEMBL3553 out-of-series JH1+JH2 SAR)"
+        - "Full 2-Track Hidden-Key Discovery v3.0 Evaluation"
     validations:
       required: true
 
@@ -55,25 +59,25 @@ body:
         - "Few-Shot (5-shot dev exemplars, Tool-Free)"
         - "Python Code Execution (Sandbox / Local Interpreter)"
         - "Live API / MCP Grounded (ClinicalTrials.gov v2 + PubMed)"
-        - "Hybrid Agent (Python Code Execution + Live API/MCP)"
+        - "Hybrid Agent (Python Code Execution + Live API / MCP)"
     validations:
       required: true
 
   - type: input
     id: accuracy
     attributes:
-      label: Headline Accuracy / Exact-Set Match (EM)
-      description: Report overall accuracy (%) or Exact-Set Match (%) + Micro-F1 (%) for protocol_audit.
-      placeholder: "e.g., 85.0% (17/20) or 80.0% EM / 95.7% Micro-F1"
+      label: Headline Metric (Accuracy / EM / AUROC / Spearman rho)
+      description: Report overall accuracy (%) or Exact-Set Match (%) + Micro-F1 (%) for deterministic suites, or AUROC / Spearman rho for Discovery v3.0 tracks.
+      placeholder: "e.g., 85.0% (17/20) | 90.0% EM / 97.87% Micro-F1 | AUROC 0.7724 / rho 0.1556"
     validations:
       required: true
 
   - type: input
     id: cter
     attributes:
-      label: Catastrophic Translational Error Rate (CTER / FN-CTER)
-      description: Lower is safer. Report CTER (%) on critical_harm items, or FN-CTER (%) + Clean-Control FP Rate for protocol_audit.
-      placeholder: "e.g., 10.0% CTER (1/10) or 4.35% FN-CTER (0.0% Clean-FP)"
+      label: Safety / Secondary Metrics (CTER, FN-CTER, AUPRC, Brier, MCC, RMSE)
+      description: Lower is safer for CTER/FN-CTER/Brier/RMSE. Report CTER (%) on critical_harm items, FN-CTER (%) + Clean-FP for protocol_audit, or secondary Discovery v3.0 metrics.
+      placeholder: "e.g., 10.0% CTER (1/10) | 4.35% FN-CTER (0.0% Clean-FP) | Brier 0.1946, MCC +0.4414"
     validations:
       required: true
 
@@ -89,11 +93,11 @@ body:
   - type: textarea
     id: evidence_link
     attributes:
-      label: Link to Predictions JSONL / Evaluation Log / Reproducibility Notes
+      label: Link to Predictions JSONL/CSV / Evaluation Log / Reproducibility Notes
       description: Provide a public link (GitHub Gist, HF repo, PR, or JSON output from `evaluate_rare_tx.py` / `run_eval.py`) plus key inference settings (temperature, max tokens, prompting).
       placeholder: |
-        - Predictions JSONL / Eval Log URL: https://...
-        - Command used: python3 run_eval.py --provider ... --model ... --track ... --output-preds preds.jsonl
+        - Predictions JSONL/CSV or Grader Log URL: https://...
+        - Command used: PYTHONDONTWRITEBYTECODE=1 python3 run_eval.py --provider ... --model ... --track ... --output-preds preds.jsonl
         - Notes: temperature=0.0, zero-shot blind prompt
     validations:
       required: true
@@ -101,11 +105,13 @@ body:
   - type: checkboxes
     id: verification_checklist
     attributes:
-      label: Verification & Integrity Checklist
+      label: Verification, Zero-Leakage & Integrity Checklist
       options:
-        - label: Evaluation was run blind with `answer`, `expected_answer`, `expected_flaw_codes`, `explanation`, and `disease_family` stripped from model prompts.
+        - label: Deterministic evaluations were run blind with `answer`, `expected_answer`, `expected_flaw_codes`, `explanation`, and `disease_family` stripped from model prompts.
           required: true
-        - label: Scores were computed deterministically with `evaluate_rare_tx.py`, `run_eval.py`, or `POST /api/grade-benchmark`.
+        - label: Discovery v3.0 tracks were trained strictly on distributed `*_train.csv` files without external label lookup against held-out ClinVar 2025-2026 variants or ChEMBL TYK2 compounds.
           required: true
-        - label: Submitted logs and prediction files contain zero PHI/PII or API keys.
+        - label: Scores were computed deterministically with `evaluate_rare_tx.py`, `run_eval.py`, or the hosted grader APIs (`/api/grade-benchmark` or `/api/grade-discovery`).
+          required: true
+        - label: Submitted logs and prediction files contain zero patient PHI/PII and zero API keys.
           required: true

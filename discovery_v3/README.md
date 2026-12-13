@@ -1,6 +1,6 @@
-# RareTxBench-v3.0 (Discovery Edition) — Cross-Orphan Hidden-Key Tracks
+# RareTxBench-v3.1 (Discovery-10 Edition) — Cross-Orphan Hidden-Key Tracks
 
-Two real-experimental, strictly temporal, hidden-key cross-orphan discovery benchmarks designed to test genuine generalization beyond memorization or shortcut heuristics.
+Three real-experimental, strictly temporal, hidden-key cross-orphan discovery benchmarks (Tracks #8–#10 of **Discovery-10**) designed to test genuine generalization beyond memorization or shortcut heuristics.
 
 > **Blinding Notice:** Ground-truth test labels are held strictly offline outside this repository. Blind test CSVs contain zero external database identifiers (no ClinVar UIDs/rsIDs/HGVS coordinates, no ChEMBL IDs/DOIs), zero evaluation/publication dates, and zero target labels.
 
@@ -36,6 +36,16 @@ Two real-experimental, strictly temporal, hidden-key cross-orphan discovery benc
 - **Blind Test Schema (`2` zero-leakage columns):**
   `compound_id` (`ORPH_TEST_001`..`ORPH_TEST_100`), `canonical_smiles`.
 - **Metrics:** **Spearman `ρ`** (primary), **Pearson `r`**, **AUROC** (active `pchembl_tyk2 >= 7.0`, i.e. `IC50 <= 100 nM`), **RMSE**, **MAE**, **Precision@10**.
+
+---
+
+## Track 3 (Track #10 of Discovery-10): `btk_orphan_heme_potency` (`orphan_sar_2/`)
+
+**Task:** Predict continuous biochemical `pChEMBL` (`-log10(IC50 M)`) potency against human **BTK** (`CHEMBL5251`, UniProt `Q06187` — Waldenström Macroglobulinemia `MYD88 L265P`, Mantle Cell Lymphoma, Marginal Zone Lymphoma, CLL, cGVHD, Refractory Autoimmune Cytopenias) on out-of-series **`>=2022`** medicinal chemistry compounds (`2,000` train `<=2021` across 296 papers → `100` blind test `>=2022` across 42 papers, max ECFP4 `<=0.7500` vs all `8,626` pre-2022 BTK compounds, **92% novel Bemis-Murcko scaffolds**).
+
+- **Blind Test Schema (`2` zero-leakage columns):** `compound_id` (`BTK_TEST_001`..`BTK_TEST_100`), `canonical_smiles`.
+- **Metrics:** **Spearman `ρ`** (primary), **Pearson `r`**, **AUROC** (potent `pchembl_btk >= 8.0`, i.e. `IC50 <= 10 nM`), **RMSE**, **MAE**, **Precision@10**.
+- **Empirical Reference Standings (`n = 100`):** `pro + Python` **`ρ = 0.4085`** (`P@10 = 1.00`, `AUROC = 0.7299`) > `flash_lite + Python` `0.3632` > `Linear MW/Atom Ridge` `0.3366` (`AUROC 0.6718`, `P@10 0.50`) > `Dummy Mean` `0.0000`.
 
 ---
 

@@ -1,0 +1,73 @@
+name: Report Clinical Trial / PubMed Bio-Delta Signal
+description: Flag a new ClinicalTrials.gov v2 status change, PubMed publication, FDA/EMA regulatory milestone, or ClinVar/ChEMBL update relevant to RareTxBench (`bio_delta_live`).
+title: "[Bio-Delta Signal] <NCT / PMID / ORPHA> — <Short Summary>"
+labels: ["bio-delta", "clinical-update"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Help keep **RareTxBench** (`bio_delta_live` and cross-orphan translational cohorts) temporally accurate and verifiable!
+        All signals must be anchored to public registry or literature identifiers (`NCT`, `PMID`, `ORPHA`, `OMIM`, `ClinVar`, `ChEMBL`, `PDB`, `FDA`/`EMA`) and contain **zero patient PHI/PII**.
+
+  - type: dropdown
+    id: signal_source
+    attributes:
+      label: Primary Evidence Source
+      options:
+        - "ClinicalTrials.gov v2 (status, enrollment, primary completion, or results update)"
+        - "PubMed / Peer-Reviewed Publication (PMID / DOI)"
+        - "FDA / EMA Regulatory Action (approval, CRL, USPI label update, ODD, PRV, IRA MFP)"
+        - "Molecular / Variant / Assay Registry (ClinVar, UniProt, ChEMBL, RCSB PDB)"
+        - "Existing bio_delta_live Item Drift / Correction"
+    validations:
+      required: true
+
+  - type: input
+    id: public_identifiers
+    attributes:
+      label: Public Registry / Literature Identifiers
+      description: Provide verifiable identifiers (`NCT########`, `PMID:########`, `ORPHA:###`, `PDB`, `CHEMBL`, or official FDA/EMA URL).
+      placeholder: "e.g., NCT06313593, PMID:39116296, ORPHA:824"
+    validations:
+      required: true
+
+  - type: input
+    id: disease_scope
+    attributes:
+      label: Disease / Orphanet Scope
+      description: Specify whether this impacts the Myelofibrosis/AIMF flagship track or a Cross-Orphan indication.
+      placeholder: "e.g., Cross-Orphan — Hereditary Transthyretin Amyloidosis (ORPHA:271861) or JAK2+ PMF (ORPHA:824)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: delta_summary
+    attributes:
+      label: Summary of Clinical or Scientific Delta
+      description: Describe the concrete factual update (previous state vs. new state, date observed, and translational or CTER implication).
+      placeholder: |
+        - Observed date (YYYY-MM-DD):
+        - Previous state / affected item ID (if any):
+        - New verified finding or trial milestone:
+        - Translational / safety impact:
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggested_item_update
+    attributes:
+      label: Suggested Benchmark Update or New Bio-Delta Question (Optional)
+      description: Optionally propose how `bio_delta_live` or `scripts/refresh_bio_delta_bench.py` should incorporate this update.
+      placeholder: "e.g., Update expected enrollment/status for item RTX-BD-04 or propose a new post-cutoff trial readout question..."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: verification_checks
+    attributes:
+      label: Verification & Safety Checklist
+      options:
+        - label: This report relies exclusively on public, verifiable biomedical records and contains zero patient PHI/PII.
+          required: true
+        - label: I have verified the cited `NCT`, `PMID`, `ORPHA`, or regulatory identifier directly at its primary source.
+          required: true
