@@ -1,15 +1,15 @@
 cff-version: 1.2.0
 type: dataset
-message: "If you use RareTxBench v3.1 (Discovery-10 Edition) in your research, model evaluations, or rare-disease AI safety benchmarks, please cite it using the metadata below."
-title: "RareTxBench v3.1 (Discovery-10 Edition): Frontier Post-Diagnosis Rare-Disease Translational, Computational, Live Bio-Delta, and 3-Track Cross-Orphan Hidden-Key Discovery Benchmark"
-version: "3.1.0"
-date-released: "2026-12-12"
+message: "If you use RareTxBench v3.2 (Discovery-12 Edition) in your research, model evaluations, or rare-disease AI safety benchmarks, please cite it using the metadata below."
+title: "RareTxBench v3.2 (Discovery-12 Edition): Frontier Post-Diagnosis Rare-Disease Translational, Computational, Live Bio-Delta, and 4-Track Cross-Orphan Hidden-Key Discovery Benchmark"
+version: "3.2.0"
+date-released: "2026-12-13"
 license:
   - CC-BY-4.0
   - MIT
 repository-code: "https://github.com/rare-disease-atlas/rare-tx-bench"
 url: "https://huggingface.co/datasets/rare-disease-atlas/RareTxBench"
-abstract: "RareTxBench v3.1 (Discovery-10 Edition) unifies 5 deterministic post-diagnosis rare-disease translational suites (154 test + 10 dev items across 7 Hugging Face configs, including 12 live Dec-2026 bio_delta_live tasks measuring accuracy and Catastrophic Translational Error Rate) with 3 real-experimental, strictly temporal hidden-key Cross-Orphan Discovery tracks completing Discovery-10: 2025-2026 NCBI ClinVar germline missense pathogenicity across 50 Orphanet genes, EBI ChEMBL TYK2 (CHEMBL3553) out-of-series JH1+JH2 kinase SAR, and EBI ChEMBL BTK (CHEMBL5251) orphan hematologic kinase SAR. Data are released under CC-BY-4.0 and evaluation code/harnesses under MIT."
+abstract: "RareTxBench v3.2 (Discovery-12 Edition) unifies 5 deterministic post-diagnosis rare-disease translational suites (154 test + 10 dev items across 7 Hugging Face configs, including 12 live Dec-2026 bio_delta_live tasks measuring accuracy and Catastrophic Translational Error Rate) with 4 real-experimental hidden-key Cross-Orphan Discovery tracks completing Discovery-12: 2025-2026 NCBI ClinVar germline missense pathogenicity across 50 Orphanet genes, EBI ChEMBL TYK2 (CHEMBL3553) out-of-series JH1+JH2 kinase SAR, EBI ChEMBL BTK (CHEMBL5251) orphan hematologic kinase SAR, and live MaveDB CC0-1.0 human PTEN (ORPHA:306498) residue-position-disjoint continuous Deep Mutational Scanning (DMS). Data are released under CC-BY-4.0 and evaluation code/harnesses under MIT."
 authors:
   - name: "Rare Disease Venture Atlas Consortium"
     website: "https://atlas.rare-disease-atlas.workers.dev/"
@@ -22,7 +22,7 @@ identifiers:
     description: "Hosted technical report preprint (RDVA-TR-2026-02)"
   - type: url
     value: "https://huggingface.co/datasets/rare-disease-atlas/RareTxBench"
-    description: "Hugging Face dataset mirror (7 deterministic configs + 3 blind Discovery tracks)"
+    description: "Hugging Face dataset mirror (7 deterministic configs + 4 blind Discovery tracks)"
 keywords:
   - rare-disease
   - orphan-drug
@@ -35,7 +35,9 @@ keywords:
   - clinvar
   - tyk2-sar
   - btk-sar
-  - discovery-10
+  - pten-dms
+  - deep-mutational-scanning
+  - discovery-12
   - llm-benchmark
   - agentic-benchmark
   - bio-delta
@@ -44,7 +46,7 @@ keywords:
   - RDVA-TR-2026-02
 preferred-citation:
   type: report
-  title: "Beyond Static Medical MCQs: RDVA-TR-2026-02 (v3.1 Discovery-10 Real-Experimental Expansion)"
+  title: "Beyond Static Medical MCQs: RDVA-TR-2026-02 (v3.2 Discovery-12 Real-Experimental Expansion)"
   authors:
     - name: "Rare Disease Venture Atlas Consortium"
       website: "https://atlas.rare-disease-atlas.workers.dev/"
@@ -52,8 +54,8 @@ preferred-citation:
     name: "Rare Disease Venture Atlas Consortium"
     website: "https://atlas.rare-disease-atlas.workers.dev/"
   number: "RDVA-TR-2026-02"
-  version: "3.1"
+  version: "3.2"
   year: 2026
   month: 12
   url: "https://atlas.rare-disease-atlas.workers.dev/paper/"
-  notes: "Technical Report RDVA-TR-2026-02 covering RareTxBench v3.1 (5 deterministic suites, 154 test + 10 dev + 3 hidden-key Discovery tracks) and MyelofibrosisBench v3.1 (7 deterministic suites + 7 hidden-key Discovery tracks) completing Discovery-10. Data: CC-BY-4.0; Code: MIT."
+  notes: "Technical Report RDVA-TR-2026-02 covering RareTxBench v3.2 (5 deterministic suites, 154 test + 10 dev + 4 hidden-key Discovery tracks incl. Track #12 PTEN continuous DMS) and MyelofibrosisBench v3.2 (7 deterministic suites + 8 hidden-key Discovery tracks incl. Track #11 hERG cardiotoxicity) completing Discovery-12. Data: CC-BY-4.0; Code: MIT."

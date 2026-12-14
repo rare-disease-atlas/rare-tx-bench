@@ -1,0 +1,69 @@
+{
+  "track_name": "rare_dms_functional_holdout",
+  "track_number": 12,
+  "benchmark": "RareTxBench-v3.2 (Discovery-12 Edition)",
+  "source": "Live MaveDB REST API (urn:mavedb:00000054-a-1; Mighell et al., Am J Hum Genet 2018, PMID 29706350, CC0 Public Domain) + Live UniProt REST API canonical human sequence (P60484)",
+  "protein_target": {
+    "gene_symbol": "PTEN",
+    "protein_name": "Phosphatidylinositol 3,4,5-trisphosphate 3-phosphatase and dual-specificity protein phosphatase PTEN",
+    "uniprot_accession": "P60484",
+    "protein_length": 403,
+    "orphanet_code": "ORPHA:306498",
+    "orphan_disease": "PTEN Hamartoma Tumor Syndrome (PHTS) / Cowden Syndrome",
+    "assay": "In vivo lipid phosphatase functional fitness (Enrich2, humanized yeast assay; High_conf == 1.0 only)",
+    "mavedb_urn": "urn:mavedb:00000054-a-1",
+    "pmid": "29706350",
+    "doi": "10.1016/j.ajhg.2018.03.018",
+    "license": "CC0-1.0"
+  },
+  "split_protocol": {
+    "split_type": "Strict residue-position-disjoint contiguous block holdout (10 x 5-residue blocks with +-3-residue buffer excluded from train)",
+    "raw_mavedb_rows": 8681,
+    "high_conf_clean_single_missense": 6564,
+    "uniprot_ref_aa_alignment_verified": "100%",
+    "n_train": 2200,
+    "n_train_positions": 290,
+    "n_train_lof": 617,
+    "train_lof_rate": 0.2805,
+    "n_test": 200,
+    "n_test_positions": 50,
+    "max_variants_per_test_position": 4,
+    "residue_position_overlap_train_test": 0,
+    "min_residue_gap_train_to_test": 4,
+    "clinvar_track8_blind_test_overlap": 0,
+    "clinvar_track8_pten_positions_excluded": [
+      5,
+      127,
+      229,
+      354
+    ],
+    "lof_threshold_published": -1.11,
+    "lof_definition": "is_lof = 1 if dms_score <= -1.11 (Mighell et al. 2018 exact lower 95th percentile of synonymous variants)"
+  },
+  "target_column": "dms_score",
+  "binary_lof_column": "is_lof",
+  "primary_metric": "spearman_rho",
+  "secondary_metrics": [
+    "pearson_r",
+    "auroc",
+    "rmse",
+    "mae"
+  ],
+  "auroc_polarity_note": "Higher dms_score = intact WT-like lipid phosphatase activity; lower/negative dms_score = Loss-of-Function (is_lof = 1). Secondary AUROC is evaluated on is_lof using -pred_dms_score.",
+  "blind_test_columns": [
+    "variant_id",
+    "gene_symbol",
+    "orphanet_code",
+    "protein_length",
+    "aa_position",
+    "rel_position",
+    "ref_aa",
+    "alt_aa",
+    "blosum62_score",
+    "grantham_distance",
+    "delta_hydrophobicity",
+    "delta_charge",
+    "delta_molecular_weight",
+    "local_window_21aa"
+  ]
+}

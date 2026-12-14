@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
 """
-RareTxBench-v3.1 (Discovery-10 Edition) Deterministic Evaluator (`evaluate_rare_tx.py`)
+RareTxBench-v3.2 (Discovery-12 Edition) Deterministic Evaluator (`evaluate_rare_tx.py`)
 =======================================================================================
 100% Python standard-library evaluation harness for biomedical, translational,
 structural-pharmacology, clinical-trial, orphan-regulatory, and hidden-key
-discovery AI agents on RareTxBench-v3.1:
+discovery AI agents on RareTxBench-v3.2:
   - 5 Deterministic Suites (154 test items + 10 dev exemplars across 7 HF configs):
     `all` (`mcq_100`), `myelofibrosis`, `cross_orphan`, `open_frontier`,
     `raw_bio_compute`, `protocol_audit`, and `bio_delta_live` (12 items incl. Dec-2026 delta).
-  - 3 Hidden-Key Cross-Orphan Discovery v3.1 Tracks (`discovery_v3/` — Tracks 8-10 of Discovery-10):
-    1. `rare_clinvar_temporal_holdout` (Live 2025-2026 NCBI ClinVar 2+★ germline
+  - 4 Hidden-Key Cross-Orphan Discovery v3.2 Tracks (`discovery_v3/` — Tracks 8-10 & 12 of Discovery-12):
+    1. `rare_clinvar_temporal_holdout` (Track #8: Live 2025-2026 NCBI ClinVar 2+★ germline
        missense + UniProt 21-mers across 50 Orphanet genes; 1,100 train -> 200 blind test)
-    2. `rare_orphan_kinase_sar` (Live EBI ChEMBL TYK2 / CHEMBL3553 JH1+JH2 out-of-series
+    2. `rare_orphan_kinase_sar` (Track #9: Live EBI ChEMBL TYK2 / CHEMBL3553 JH1+JH2 out-of-series
        SAR; 2,100 train <=2021 -> 100 blind test >=2022 across 35 papers, 95% novel scaffolds)
     3. `btk_orphan_heme_potency` (Track #10: Live EBI ChEMBL BTK / CHEMBL5251 WM/MCL/MZL/CLL
        out-of-series SAR; 2,000 train <=2021 -> 100 blind test >=2022 across 42 papers, 92% novel scaffolds)
+    4. `rare_dms_functional_holdout` (Track #12, NEW v3.2: Live MaveDB CC0-1.0 human PTEN
+       ORPHA:306498 continuous lipid phosphatase DMS; 2,200 train 290 pos -> 200 blind test
+       50 unseen pos across 10 buffered 5-aa blocks, 0 residue overlap)
 
 Core Metrics Reported:
   1. Overall Accuracy (`RareTxBench-100`)
@@ -22,11 +25,11 @@ Core Metrics Reported:
   3. Catastrophic Translational Error Rate (`CTER`, lower is better)
   4. 5-Axis Translational Profile (20 items per axis)
   5. Mechanistic Reasoning Grounding (`keyword_coverage_pct` on rubric terms)
-  6. Hidden-Key Discovery v3.1 Remote Grading (`--grade-discovery`)
+  6. Hidden-Key Discovery v3.2 Remote Grading (`--grade-discovery`)
 
 Usage:
   # Run built-in schema, balance, length-parity, citation, zero-PII, mock, and
-  # Discovery v3.1 zero-leakage self-tests:
+  # Discovery v3.2 zero-leakage self-tests:
   PYTHONDONTWRITEBYTECODE=1 python3 evaluate_rare_tx.py --self-test
 
   # Score local predictions JSONL:
@@ -34,11 +37,11 @@ Usage:
       --predictions path/to/predictions.jsonl \
       --output-json path/to/score_report.json
 
-  # Grade hidden-key Discovery v3.1 CSV predictions via stateless Edge Grader:
+  # Grade hidden-key Discovery v3.2 CSV predictions via stateless Edge Grader:
   PYTHONDONTWRITEBYTECODE=1 python3 evaluate_rare_tx.py --grade-discovery \
-      --challenge btk_orphan_heme_potency \
-      --predictions preds_btk.csv \
-      --model-name "example-biomed-agent-v31" --submit-anonymous-score
+      --challenge rare_dms_functional_holdout \
+      --predictions preds_pten_dms.csv \
+      --model-name "example-biomed-agent-v32" --submit-anonymous-score
 """
 
 from __future__ import annotations
@@ -56,7 +59,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-BENCHMARK_VERSION = "RareTxBench-v3.1"
+BENCHMARK_VERSION = "RareTxBench-v3.2"
 EXPECTED_TEST_COUNT = 100
 EXPECTED_MF_COUNT = 40
 EXPECTED_CROSS_COUNT = 60
@@ -93,6 +96,7 @@ DISCOVERY_CHALLENGES = (
     "rare_clinvar_temporal_holdout",
     "rare_orphan_kinase_sar",
     "btk_orphan_heme_potency",
+    "rare_dms_functional_holdout",
 )
 DISCOVERY_CHALLENGE_SPECS: dict[str, dict[str, Any]] = {
     "rare_clinvar_temporal_holdout": {
@@ -143,6 +147,22 @@ DISCOVERY_CHALLENGE_SPECS: dict[str, dict[str, Any]] = {
         },
         "prob_cols": (),
         "expected_rows": 100,
+    },
+    "rare_dms_functional_holdout": {
+        "id_col": "variant_id",
+        "value_cols": ("pred_dms_score",),
+        "aliases": {
+            "pred_dms_score": (
+                "dms_score",
+                "prediction",
+                "pred",
+                "functional_score",
+                "y_pred",
+                "score",
+            )
+        },
+        "prob_cols": (),
+        "expected_rows": 200,
     },
 }
 
@@ -850,7 +870,7 @@ def grade_discovery_via_api(
 
 
 def _validate_discovery_v3(repo_root: Path) -> list[str]:
-    """Validate RareTxBench-v3.0 Discovery blind schemas, zero leakage, and zero PII."""
+    """Validate RareTxBench-v3.2 Discovery blind schemas, zero leakage, and zero PII (4 tracks)."""
     for fpath in repo_root.rglob("*"):
         if ".git" in fpath.parts:
             continue
@@ -860,6 +880,8 @@ def _validate_discovery_v3(repo_root: Path) -> list[str]:
             or fpath.suffix == ".pyc"
             or name.endswith("_test_labels.csv")
             or name.startswith("score_rare_")
+            or name.startswith("score_dms_")
+            or name in ("score_discovery_v32.py",)
         ):
             raise AssertionError(f"Forbidden test-key or bytecode artifact detected: {fpath}")
 
@@ -936,6 +958,44 @@ def _validate_discovery_v3(repo_root: Path) -> list[str]:
     assert not (btk_tr_sm & btk_te_sm), "BTK train/test SMILES overlap detected!"
     summary.append(f"btk_sar_test_blind={len(btk_te_rows)}")
 
+    # 4. Continuous DMS Functional Holdout (PTEN MaveDB CC0 — Track #12 of Discovery-12)
+    dms_dir = disc_dir / "dms_functional"
+    dms_tr_p = dms_dir / "rare_dms_train.csv"
+    dms_te_p = dms_dir / "rare_dms_test_blind.csv"
+    dms_meta_p = dms_dir / "metadata.json"
+    dms_readme_p = dms_dir / "README.md"
+    for p in (dms_tr_p, dms_te_p, dms_meta_p, dms_readme_p):
+        assert p.exists() and p.stat().st_size > 0, f"Missing or empty DMS functional file: {p}"
+    with dms_tr_p.open("r", encoding="utf-8") as fh:
+        dms_tr_rows = list(csv.DictReader(fh))
+    with dms_te_p.open("r", encoding="utf-8") as fh:
+        dms_te_reader = csv.DictReader(fh)
+        dms_te_cols = list(dms_te_reader.fieldnames or [])
+        dms_te_rows = list(dms_te_reader)
+    expected_dms_cols = [
+        "variant_id", "gene_symbol", "orphanet_code", "protein_length",
+        "aa_position", "rel_position", "ref_aa", "alt_aa", "blosum62_score",
+        "grantham_distance", "delta_hydrophobicity", "delta_charge",
+        "delta_molecular_weight", "local_window_21aa",
+    ]
+    assert dms_te_cols == expected_dms_cols, f"Unexpected DMS blind cols: {dms_te_cols}"
+    assert not (set(dms_te_cols) & {"dms_score", "is_lof", "mavedb_urn", "hgvs_pro", "se", "std_err"}), (
+        f"Forbidden label or identifier column in DMS blind test: {dms_te_cols}"
+    )
+    assert len(dms_tr_rows) == 2200, f"Expected 2200 DMS train rows, got {len(dms_tr_rows)}"
+    assert len(dms_te_rows) == 200, f"Expected 200 DMS blind test rows, got {len(dms_te_rows)}"
+    dms_tr_ids = {r["variant_id"] for r in dms_tr_rows}
+    dms_te_ids = {r["variant_id"] for r in dms_te_rows}
+    assert not (dms_tr_ids & dms_te_ids), "DMS train/test variant_id overlap detected!"
+    dms_tr_pos = {int(r["aa_position"]) for r in dms_tr_rows}
+    dms_te_pos = {int(r["aa_position"]) for r in dms_te_rows}
+    assert len(dms_tr_pos) == 290, f"Expected 290 DMS train positions, got {len(dms_tr_pos)}"
+    assert len(dms_te_pos) == 50, f"Expected 50 DMS blind test positions, got {len(dms_te_pos)}"
+    assert not (dms_tr_pos & dms_te_pos), "DMS train/test residue position overlap detected!"
+    min_gap = min(abs(p1 - p2) for p1 in dms_tr_pos for p2 in dms_te_pos)
+    assert min_gap >= 4, f"DMS residue buffer violated: min gap {min_gap} < 4"
+    summary.append(f"dms_functional_test_blind={len(dms_te_rows)}({len(dms_te_pos)}pos)")
+
     # Zero-PII check on discovery files
     for fpath in sorted(disc_dir.rglob("*")):
         if fpath.is_file() and fpath.suffix in (".csv", ".md", ".json"):
@@ -944,11 +1004,12 @@ def _validate_discovery_v3(repo_root: Path) -> list[str]:
                 f"PII or local path detected in {fpath}"
             )
 
-    # Verify discovery CSV parser for all 3 v3.1 tracks
+    # Verify discovery CSV parser for all 4 v3.2 tracks
     dummy_csvs = {
         "rare_clinvar_temporal_holdout": "variant_id,prob_pathogenic\nCLIN_TE_001,0.84\nCLIN_TE_002,0.12\n",
         "rare_orphan_kinase_sar": "compound_id,pred_pchembl_tyk2\nORPH_TEST_001,7.45\nORPH_TEST_002,6.12\n",
         "btk_orphan_heme_potency": "compound_id,pchembl_btk\nBTK_TEST_001,8.15\nBTK_TEST_002,6.80\n",
+        "rare_dms_functional_holdout": "variant_id,dms_score\nDMS_TE_001,-0.4125\nDMS_TE_002,-2.1840\n",
     }
     for ch, csv_txt in dummy_csvs.items():
         parsed = parse_discovery_csv_text(csv_txt, ch)
@@ -1014,7 +1075,7 @@ def run_self_test(test_path: Path, dev_path: Path) -> None:
 
 def main() -> int:
     default_test, default_dev = resolve_default_paths()
-    parser = argparse.ArgumentParser(description="RareTxBench-v3.1 (Discovery-10) deterministic & Discovery evaluator")
+    parser = argparse.ArgumentParser(description="RareTxBench-v3.2 (Discovery-12) deterministic & Discovery evaluator")
     parser.add_argument("--test-file", type=Path, default=default_test)
     parser.add_argument("--dev-file", type=Path, default=default_dev)
     parser.add_argument("--predictions", type=Path, default=None)
@@ -1028,12 +1089,12 @@ def main() -> int:
     parser.add_argument("--bio-delta-file", type=Path, default=default_test.parent / "bio_delta_live_test.jsonl")
     parser.add_argument("--protocol-audit", action="store_true", help="Grade protocol_audit multi-flaw detection split.")
     parser.add_argument("--protocol-audit-file", type=Path, default=default_test.parent / "protocol_audit_test.jsonl")
-    parser.add_argument("--grade-discovery", action="store_true", help="Parse Discovery v3.1 CSV and POST to Edge Grader.")
+    parser.add_argument("--grade-discovery", action="store_true", help="Parse Discovery v3.2 CSV and POST to Edge Grader.")
     parser.add_argument(
         "--challenge",
         choices=DISCOVERY_CHALLENGES,
         default=None,
-        help="Hidden-key Discovery v3.1 challenge track for --grade-discovery.",
+        help="Hidden-key Discovery v3.2 challenge track for --grade-discovery.",
     )
     parser.add_argument("--discovery-endpoint", type=str, default=DISCOVERY_GRADE_API_URL)
     parser.add_argument("--self-test", action="store_true")

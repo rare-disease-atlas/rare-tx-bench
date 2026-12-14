@@ -1,6 +1,6 @@
-# RareTxBench-v3.1 (Discovery-10 Edition) — Cross-Orphan Hidden-Key Tracks
+# RareTxBench-v3.2 (Discovery-12 Edition) — Cross-Orphan Hidden-Key Tracks
 
-Three real-experimental, strictly temporal, hidden-key cross-orphan discovery benchmarks (Tracks #8–#10 of **Discovery-10**) designed to test genuine generalization beyond memorization or shortcut heuristics.
+Four real-experimental, strictly temporal or residue-position-disjoint hidden-key cross-orphan discovery benchmarks (Tracks #8–#10 & #12 of **Discovery-12**) designed to test genuine generalization beyond memorization or shortcut heuristics.
 
 > **Blinding Notice:** Ground-truth test labels are held strictly offline outside this repository. Blind test CSVs contain zero external database identifiers (no ClinVar UIDs/rsIDs/HGVS coordinates, no ChEMBL IDs/DOIs), zero evaluation/publication dates, and zero target labels.
 
@@ -46,6 +46,16 @@ Three real-experimental, strictly temporal, hidden-key cross-orphan discovery be
 - **Blind Test Schema (`2` zero-leakage columns):** `compound_id` (`BTK_TEST_001`..`BTK_TEST_100`), `canonical_smiles`.
 - **Metrics:** **Spearman `ρ`** (primary), **Pearson `r`**, **AUROC** (potent `pchembl_btk >= 8.0`, i.e. `IC50 <= 10 nM`), **RMSE**, **MAE**, **Precision@10**.
 - **Empirical Reference Standings (`n = 100`):** `pro + Python` **`ρ = 0.4085`** (`P@10 = 1.00`, `AUROC = 0.7299`) > `flash_lite + Python` `0.3632` > `Linear MW/Atom Ridge` `0.3366` (`AUROC 0.6718`, `P@10 0.50`) > `Dummy Mean` `0.0000`.
+
+---
+
+## Track 4 (Track #12 of Discovery-12, NEW v3.2): `rare_dms_functional_holdout` (`dms_functional/`)
+
+**Task:** Predict continuous experimental lipid phosphatase functional activity (`dms_score`) across completely unseen amino-acid residue positions of human **PTEN** (`ORPHA:306498`, UniProt `P60484`, live **MaveDB `urn:mavedb:00000054-a-1` CC0-1.0**, Mighell et al. *AJHG* 2018 `PMID:29706350`), strictly split into `2,200` train variants (`290` positions) → `200` blind test variants across **`50` unseen positions in `10` buffered 5-aa blocks** (`0` position overlap, `±3`-residue buffer `min gap >= 4`).
+
+- **Blind Test Schema (`14` zero-leakage columns):** `variant_id` (`DMS_TE_001`..`DMS_TE_200`), `gene_symbol`, `orphanet_code`, `protein_length`, `aa_position`, `rel_position`, `ref_aa`, `alt_aa`, `blosum62_score`, `grantham_distance`, `delta_hydrophobicity`, `delta_charge`, `delta_molecular_weight`, `local_window_21aa`.
+- **Metrics:** **Spearman `ρ`** (primary), **Pearson `r`**, **AUROC** (`is_lof`: `dms_score <= -1.11`, using `-pred_dms_score`), **RMSE**, **MAE**.
+- **Empirical Reference Standings (`n = 200`):** `pro + Python` **`ρ = 0.4189`** (`r = 0.5472`, `AUROC = 0.7916`, **`RMSE = 1.1379`**, `MAE = 0.8648`) > `Linear Ridge Biophysical` `ρ = 0.4072` (`r = 0.4924`, `AUROC = 0.8024`, `RMSE = 1.1885`) ≥ `flash_lite + Python` `ρ = 0.4069` (`r = 0.5096`, `AUROC = 0.7887`, `RMSE = 1.1911`) > `Dummy Mean` `ρ = 0.0000` (`AUROC = 0.5000`, `RMSE = 1.3576`).
 
 ---
 
